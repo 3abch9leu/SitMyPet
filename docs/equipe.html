@@ -1,0 +1,64 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><title>SitMyPet : répartition et règles communes</title>
+<style>@page{size:A4;margin:14mm}body{font:10.5pt/1.45 Segoe UI,Arial,sans-serif;color:#1c2430}h1{font-size:19pt;margin:0 0 4px}h2{font-size:13pt;border-bottom:2px solid #2f6f6a;margin:16px 0 6px}table{border-collapse:collapse;width:100%;font-size:9.5pt}th,td{border:1px solid #c9d1d6;padding:4px 6px;text-align:left;vertical-align:top}th{background:#e8f1f0}tr{break-inside:avoid}pre{background:#f3f5f6;border:1px solid #d5dbde;padding:8px;font-size:8.8pt;white-space:pre-wrap;break-inside:avoid}h2{break-after:avoid}</style>
+<h1>SitMyPet : répartition et règles communes</h1>
+<p>Projet intégré ESPRIT, module Applications Web Distribuées. Application web qui met en relation propriétaires d'animaux et pet sitters. Rôles : propriétaire, sitter, admin, super admin.<br><b>Proposition à valider ensemble avant de coder.</b> Noms, ports et routes viennent de nous, pas du cours.</p>
+<h2>1. Qui fait quoi</h2>
+<table><tr><th>Membre</th><th>Service</th><th>Port</th><th>Base</th><th>Routes (via la passerelle)</th></tr>
+<tr><td>Aziz Nasri</td><td>eureka-server<br>api-gateway<br>config-server<br>Docker Compose</td><td>8761<br>8085<br>8888</td><td>-</td><td>intégration de tous les services</td></tr>
+<tr><td>Amen Naffeti</td><td>user-service (connexion, rôles, JWT)</td><td>8081</td><td>user_db</td><td>/api/auth/**, /api/users/**</td></tr>
+<tr><td rowspan="2">Nour Elhouda Ben Ali</td><td>animal-service</td><td>8082</td><td>animal_db</td><td>/api/animals/**</td></tr>
+<tr><td>article-service</td><td>8083</td><td>article_db</td><td>/api/articles/**</td></tr>
+<tr><td rowspan="2">Mehdi Abbes</td><td>announcement-service</td><td>8084</td><td>announcement_db</td><td>/api/announcements/**</td></tr>
+<tr><td>booking-service</td><td>8086</td><td>booking_db</td><td>/api/applications/**, /api/bookings/**</td></tr>
+<tr><td rowspan="2">Ines Gtari</td><td>payment-service (paiement simulé)</td><td>8087</td><td>payment_db</td><td>/api/payments/**</td></tr>
+<tr><td>dashboard-service</td><td>8088</td><td>dashboard_db si besoin</td><td>/api/dashboard/**</td></tr>
+<tr><td rowspan="2">Med Belhoula</td><td>messaging-service</td><td>8089</td><td>messaging_db</td><td>/api/conversations/**, /api/messages/**</td></tr>
+<tr><td>notification-service</td><td>8090</td><td>notification_db</td><td>/api/notifications/**</td></tr></table>
+<p>Chacun fait aussi les écrans Angular, les tests et la documentation Swagger de sa partie.</p>
+<h2>2. Règles communes</h2>
+<ul><li>Java 17, Spring Boot 4.1.4, Spring Cloud 2025.1.6, Angular 21, MySQL 8.</li>
+<li>Copier <b>service-template</b> (fourni par Aziz) ; ne pas créer son projet à part.</li>
+<li>Le nom dans Eureka est exactement celui du tableau.</li>
+<li>Ne jamais lire la base d'un autre service : appeler son API avec OpenFeign, avec un délai maximal et une réponse de repli.</li>
+<li>Angular appelle uniquement la passerelle : http://localhost:8085.</li>
+<li>GET lire, POST créer (201), PUT modifier, DELETE supprimer (204). Erreurs au format ProblemDetail.</li>
+<li>Aucun mot de passe ni clé dans Git : utiliser des variables d'environnement.</li></ul>
+<h2>3. Contrats entre services</h2>
+<table><tr><th>Appel</th><th>Réponse ou corps</th><th>Fourni par</th></tr>
+<tr><td>GET /api/users/{id}</td><td>{id, nom, email, role}</td><td>Amen</td></tr>
+<tr><td>GET /api/animals/{id}</td><td>{id, ownerId, nom, espece}</td><td>Nour</td></tr>
+<tr><td>GET /api/announcements/{id}</td><td>{id, ownerId, animalId, dateDebut, dateFin, prix, statut}</td><td>Mehdi</td></tr>
+<tr><td>POST /api/notifications</td><td>{userId, message}</td><td>Med</td></tr></table>
+<p>Jeton JWT : <code>sub</code> = id de l'utilisateur, <code>role</code> = OWNER, SITTER, ADMIN ou SUPER_ADMIN. En-tête <code>Authorization: Bearer ...</code>. Tout changement de contrat est annoncé au groupe.</p>
+<h2>4. Configuration de base (exemple : animal-service)</h2>
+<pre>server:
+  port: 8082
+spring:
+  application:
+    name: animal-service
+  datasource:
+    url: jdbc:mysql://localhost:3306/animal_db?createDatabaseIfNotExist=true
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+  mvc:
+    problemdetails:
+      enabled: true
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/</pre>
+<h2>5. Git</h2>
+<ul><li>Un seul dépôt, un dossier par service. Aziz envoie le lien.</li>
+<li>Une branche <code>feature/nom-du-service</code>, puis une pull request. Jamais de push direct sur <code>main</code>.</li>
+<li>Petites pull requests, dès que la première route marche.</li></ul>
+<h2>6. Un service est terminé quand</h2>
+<ul><li>il apparaît dans Eureka et répond via la passerelle ;</li><li>Swagger et Actuator fonctionnent ;</li><li>au moins un test passe ;</li><li>ses écrans Angular utilisent la vraie API.</li></ul>
+<h2>7. Prompt à donner à votre Claude</h2>
+<pre>Lis ce PDF. Je suis [NOM] et je m'occupe de [SERVICE(S)] dans SitMyPet.
+Lis le dépôt, surtout service-template, et dis-moi ce qui existe déjà.
+Propose un plan pour mon service seulement, puis attends mon accord.
+Respecte les noms, ports, routes et contrats du PDF. Ne modifie pas le code des autres.
+Construis étape par étape, teste chaque étape et explique-la pour que je puisse la présenter.</pre>
+<h2>8. À décider ensemble</h2>
+<ul><li>Date limite et critères de notation.</li><li>Application bureau promise dans nos diapos : on la fait ou on la retire ?</li><li>Réclamations (dans les maquettes, dans aucun service) : proposition, booking-service.</li></ul>
+</html>

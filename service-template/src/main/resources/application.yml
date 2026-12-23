@@ -1,0 +1,22 @@
+server:
+  port: 8099
+spring:
+  application:
+    name: service-template
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:3306/template_db?createDatabaseIfNotExist=true
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  mvc:
+    problemdetails:
+      enabled: true
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+  instance:
+    prefer-ip-address: true

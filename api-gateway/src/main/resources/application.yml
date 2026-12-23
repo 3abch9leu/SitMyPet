@@ -1,0 +1,62 @@
+server:
+  port: 8085
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      server:
+        webflux:
+          globalcors:
+            cors-configurations:
+              '[/**]':
+                allowed-origins: http://localhost:4200
+                allowed-methods: GET,POST,PUT,PATCH,DELETE,OPTIONS
+                allowed-headers: '*'
+          routes:
+            - id: user-service
+              uri: lb://user-service
+              predicates:
+                - Path=/api/auth/**,/api/users/**
+            - id: animal-service
+              uri: lb://animal-service
+              predicates:
+                - Path=/api/animals/**
+            - id: article-service
+              uri: lb://article-service
+              predicates:
+                - Path=/api/articles/**
+            - id: announcement-service
+              uri: lb://announcement-service
+              predicates:
+                - Path=/api/announcements/**
+            - id: booking-service
+              uri: lb://booking-service
+              predicates:
+                - Path=/api/applications/**,/api/bookings/**
+            - id: payment-service
+              uri: lb://payment-service
+              predicates:
+                - Path=/api/payments/**
+            - id: dashboard-service
+              uri: lb://dashboard-service
+              predicates:
+                - Path=/api/dashboard/**
+            - id: messaging-service
+              uri: lb://messaging-service
+              predicates:
+                - Path=/api/conversations/**,/api/messages/**
+            - id: notification-service
+              uri: lb://notification-service
+              predicates:
+                - Path=/api/notifications/**
+            - id: service-template
+              uri: lb://service-template
+              predicates:
+                - Path=/api/examples/**
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+  instance:
+    prefer-ip-address: true
