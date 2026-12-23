@@ -1,37 +1,74 @@
-<section class="hero" #hero (pointermove)="look($event)">
-  <div class="room">
-  <div class="scene" role="img" [attr.aria-label]="moment().scene">
-    <img src="photos/matin.jpg" alt="" fetchpriority="high">
-    <img src="photos/soir.jpg" alt="" [style.opacity]="sunset()">
-    <img src="photos/nuit.jpg" alt="" [style.opacity]="night()">
-  </div>
-
-  <div class="pitch">
-    <h1>Vous partez. Leur journée continue.</h1>
-    <p>SitMyPet confie votre animal à un gardien vérifié, qui vous raconte tout.</p>
-    <div class="cta"><a class="btn" routerLink="/annonces">Trouver un gardien</a><a class="btn ghost" routerLink="/inscription">Devenir gardien</a></div>
-  </div>
-  </div>
-
-  <div class="day">
-    <div class="note">
-      <time>{{ clock(minute()) }}</time>
-      <p><b>{{ moment().title }}</b> « {{ moment().message }} »</p>
+<section class="hero">
+  @for (s of scenes; track s.espece) {
+    <!-- Photo, puis lettres, puis l'animal détouré : le mot passe derrière lui. -->
+    <div [class]="'scene ' + s.espece" [class.on]="scene() === s.espece" aria-hidden="true">
+      <img [src]="'photos/scene-' + s.espece + '.webp'" alt="">
+      <b><span>{{ s.words[0] }}</span><span>{{ s.words[1] }}</span></b>
+      <img [src]="'photos/devant-' + s.espece + '.webp'" alt="">
     </div>
-    <div class="scrub">
-      <button type="button" (click)="toggle()" [attr.aria-label]="playing() ? 'Mettre la journée en pause' : 'Lancer la journée'">
-        <svg viewBox="0 0 24 24" aria-hidden="true">@if (playing()) { <path d="M7 5h4v14H7zM13 5h4v14h-4z" /> } @else { <path d="M8 4.5v15l12-7.5Z" /> }</svg>
-      </button>
-      <input id="heure" type="range" [min]="start" [max]="end" step="5" [value]="minute()" (input)="go(+$any($event.target).value)"
-        aria-label="Heure de la journée" [attr.aria-valuetext]="clock(minute()) + ', ' + moment().title">
-    </div>
-    <div class="ticks">
-      @for (m of moments; track m.from) { <button type="button" [class.on]="m === moment()" (click)="go(m.from)">{{ m.title }}</button> }
-    </div>
-    <small>Journée d'exemple : Milo, Olive et leur gardienne Salma sont inventés.</small>
+  }
+  <div class="front">
+    <h1>Trouvez un animal à garder, ou un gardien pour le vôtre.</h1>
+    <form (submit)="$event.preventDefault(); results.scrollIntoView()">
+      <fieldset>
+        <legend>Animal</legend>
+        @for (c of choices; track c[0]) {
+          <label><input type="radio" name="espece" [value]="c[0]" [checked]="espece() === c[0]" (change)="espece.set(c[0])"><span>{{ c[1] }}</span></label>
+        }
+      </fieldset>
+      <label class="field">Du<input type="date" name="from" [value]="from()" (change)="from.set($any($event.target).value)"></label>
+      <label class="field">Au<input type="date" name="to" [min]="from()" [value]="to()" (change)="to.set($any($event.target).value)"></label>
+      <label class="field price">Prix maximum : {{ max() < maxPrice ? max() + ' DT' : 'tous' }}<input type="range" name="max" min="20" [max]="maxPrice" step="5" [value]="max()" (input)="max.set(+$any($event.target).value)"></label>
+      <button class="btn dark">Voir les animaux</button>
+    </form>
   </div>
 </section>
 
-<app-street />
-<app-doors />
-<app-night />
+<section class="results" #results>
+  <div class="top">
+    <h2>Ils cherchent un gardien</h2>
+    <p role="status">
+      @if (loading()) { Recherche des annonces… } @else { {{ pets().length }} {{ pets().length > 1 ? 'animaux correspondent' : 'animal correspond' }} à votre recherche. }
+      @if (isExample()) { <small>Ces annonces sont des exemples : les vraies s'afficheront dès que le service répondra.</small> } @else { <small>Photos d'illustration.</small> }
+    </p>
+  </div>
+  <ul>
+    @for (p of pets(); track p.id) {
+      <li>
+        <a class="pet" routerLink="/annonces">
+          @if (p.photo) { <img [src]="'photos/' + p.photo + '.webp'" alt="" width="750" height="1000" loading="lazy"> } @else { <img class="none" src="paws.svg" alt=""> }
+          <span><b>{{ p.nom }}</b><strong>{{ p.prix }} DT</strong></span>
+          <em>{{ p.dateDebut | date: 'dd/MM' }} au {{ p.dateFin | date: 'dd/MM' }}</em>
+        </a>
+      </li>
+    }
+    @if (!loading()) {
+      <li class="yours">
+        <h3>{{ pets().length ? 'Et le vôtre ?' : 'Personne à ces dates.' }}</h3>
+        @if (pets().length) { <a class="btn" routerLink="/inscription">Publier son annonce</a> } @else { <button class="btn" type="button" (click)="reset()">Tout afficher</button> }
+      </li>
+    }
+  </ul>
+</section>
+
+<section class="how">
+  <div>
+    <h2>Comment ça marche</h2>
+    <div class="roles" role="group" aria-label="Vous êtes">
+      <button type="button" [attr.aria-pressed]="role() === 'owner'" (click)="role.set('owner')">J'ai un animal</button>
+      <button type="button" [attr.aria-pressed]="role() === 'sitter'" (click)="role.set('sitter')">Je garde</button>
+    </div>
+  </div>
+  <ol>
+    @for (s of steps(); track s.title) { <li><h3>{{ s.title }}</h3><p>{{ s.text }}</p></li> }
+  </ol>
+</section>
+
+<section class="end">
+  <img src="photos/calin.webp" alt="Une femme éclate de rire, son chien dans les bras" loading="lazy">
+  <div>
+    <h2>Il est entre de bonnes mains.</h2>
+    <a class="btn dark" routerLink="/inscription">Créer mon compte</a>
+  </div>
+</section>
+<p class="credits">Photos : Karsten Winegeart, Alvan Nee, Emiliano Vittoriosi, Kabo, Erik-Jan Leusink, Victor G et Tamas Pap, sur <a href="https://unsplash.com">Unsplash</a>.</p>

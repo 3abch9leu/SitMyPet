@@ -6,38 +6,55 @@ import { API_URL } from '../core/announcements';
 import { Home } from './home';
 
 describe('Home', () => {
+  const annonce = { id: 1, ownerId: 1, animalId: 2, dateDebut: '2027-01-04', dateFin: '2027-01-08', prix: 40, statut: 'Ouverte' };
+
   function setup() {
     TestBed.configureTestingModule({ providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()] });
     const fixture = TestBed.createComponent(Home);
-    const request = TestBed.inject(HttpTestingController).expectOne(`${API_URL}/announcements`);
-    const el: HTMLElement = fixture.nativeElement;
-    return { fixture, request, el };
+    const http = TestBed.inject(HttpTestingController);
+    return { fixture, http, request: http.expectOne(`${API_URL}/announcements`), el: fixture.nativeElement as HTMLElement };
   }
 
-  it('affiche les annonces reçues de la passerelle', async () => {
-    const { fixture, request, el } = setup();
-    request.flush([{ id: 1, ownerId: 1, animalId: 2, dateDebut: '2027-01-04', dateFin: '2027-01-08', prix: 40, statut: 'Ouverte' }]);
+  it("affiche les annonces de la passerelle avec le nom de l'animal", async () => {
+    const { fixture, http, request, el } = setup();
+    request.flush([annonce]);
+    http.expectOne(`${API_URL}/animals/2`).flush({ id: 2, ownerId: 1, nom: 'Rex', espece: 'Chien' });
     await fixture.whenStable();
-    expect(el.querySelector('.plate')?.textContent).toContain('04/01 au 08/01');
-    expect(el.querySelector('.plate')?.textContent).toContain('40 DT');
-    expect(el.querySelectorAll('.plate').length).toBe(1);
+    const cards = el.querySelectorAll('.pet');
+    expect(cards.length).toBe(1);
+    expect(cards[0].textContent).toContain('Rex');
+    expect(cards[0].textContent).toContain('04/01 au 08/01');
+    expect(cards[0].textContent).toContain('40 DT');
     expect(el.textContent).not.toContain('exemples');
   });
 
-  it('signale les exemples si le service est arrêté', async () => {
+  it("garde l'annonce si animal-service est arrêté", async () => {
+    const { fixture, http, request, el } = setup();
+    request.flush([annonce]);
+    http.expectOne(`${API_URL}/animals/2`).flush('', { status: 503, statusText: 'Service Unavailable' });
+    await fixture.whenStable();
+    expect(el.querySelector('.pet')?.textContent).toContain('Animal à garder');
+  });
+
+  it('signale les exemples si le service est arrêté, et les filtre', async () => {
     const { fixture, request, el } = setup();
     request.flush('', { status: 503, statusText: 'Service Unavailable' });
     await fixture.whenStable();
-    expect(el.querySelector('app-doors [role=status]')?.textContent).toContain('exemples');
-    expect(el.querySelectorAll('.plate').length).toBe(4);
+    expect(el.querySelector('[role=status]')?.textContent).toContain('exemples');
+    expect(el.querySelectorAll('.pet').length).toBe(7);
+    el.querySelector<HTMLInputElement>('input[value=chat]')!.click();
+    await fixture.whenStable();
+    expect(el.querySelectorAll('.pet').length).toBe(2);
+    expect(el.getAttribute('data-scene')).toBe('chat');
   });
 
-  it("change la scène avec l'heure", async () => {
+  it('change les étapes pour les gardiens', async () => {
     const { fixture, request, el } = setup();
     request.flush([]);
-    fixture.componentInstance.go(1260);
+    el.querySelectorAll<HTMLButtonElement>('.roles button')[1]?.click();
     await fixture.whenStable();
-    expect(el.querySelector<HTMLElement>('.scene img:last-child')?.style.opacity).toBe('1');
-    expect(el.querySelector('time')?.textContent).toBe('21:00');
+    [...el.querySelectorAll<HTMLButtonElement>('.roles button')][1].click();
+    await fixture.whenStable();
+    expect(el.querySelector('ol')?.textContent).toContain('Postulez');
   });
 });

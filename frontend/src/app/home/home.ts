@@ -1,71 +1,76 @@
-import { Component, computed, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { Component, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { Doors } from './doors';
-import { Night } from './night';
-import { Street } from './street';
-import { clock, END, fade, momentAt, MOMENTS, START } from './day';
+import { catchError, map, of } from 'rxjs';
+import { Announcements } from '../core/announcements';
+import { EXAMPLES, MAX_PRICE, Pet, PHOTOS, search } from './pets';
+
+const STEPS = {
+  owner: [
+    { title: 'Présentez votre animal', text: 'Son caractère, ses habitudes, ce qui lui fait peur.' },
+    { title: 'Fixez votre prix', text: 'Publiez vos dates et le montant qui vous convient.' },
+    { title: 'Choisissez son gardien', text: 'Des profils vérifiés, et une conversation avant de décider.' },
+    { title: 'Suivez sa journée', text: 'Chaque repas et chaque promenade vous sont racontés.' },
+  ],
+  sitter: [
+    { title: 'Créez votre profil', text: 'Il est vérifié : on sait à qui on ouvre la porte.' },
+    { title: 'Trouvez une garde', text: 'Parcourez les annonces qui collent à vos dates.' },
+    { title: 'Postulez', text: 'Votre candidature ouvre directement une conversation.' },
+    { title: 'Gardez, soyez payé', text: 'Le montant est connu avant de commencer.' },
+  ],
+};
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, Street, Doors, Night],
+  imports: [DatePipe, RouterLink],
   templateUrl: './home.html',
   styleUrl: './home.css',
+  host: { '[attr.data-scene]': 'scene()' },
 })
 export class Home {
-  readonly start = START;
-  readonly end = END;
-  readonly moments = MOMENTS;
-  readonly clock = clock;
+  readonly maxPrice = MAX_PRICE;
+  readonly choices = [['', 'Tous'], ['chien', 'Chien'], ['chat', 'Chat'], ['lapin', 'Lapin']];
+  readonly scenes = [
+    { espece: 'chien', words: ['Gardez-', 'moi !'] },
+    { espece: 'chat', words: ['Moi,', 'moi !'] },
+    { espece: 'lapin', words: ['Et', 'moi ?'] },
+  ];
 
-  minute = signal(START);
-  playing = signal(false);
-  moment = computed(() => momentAt(this.minute()));
-  sunset = computed(() => fade(this.minute(), 780, 1020));
-  /** Les animaux changent de pose : fondu bref en CSS, jamais arrêté à mi-chemin. */
-  night = computed(() => (this.minute() >= 1200 ? 1 : 0));
+  espece = signal('');
+  from = signal('');
+  to = signal('');
+  max = signal(MAX_PRICE);
+  scene = computed(() => this.espece() || 'chien');
 
-  private hero = viewChild.required<ElementRef<HTMLElement>>('hero');
-  private frame = 0;
+  /** undefined : chargement, null : service injoignable. */
+  private real = toSignal(
+    inject(Announcements)
+      .withAnimals()
+      .pipe(
+        map((list) =>
+          list.map((a, i): Pet => {
+            const espece = a.animal?.espece?.toLowerCase() ?? '';
+            const photos = PHOTOS[espece];
+            return { ...a, espece, nom: a.animal?.nom ?? 'Animal à garder', photo: photos?.[i % photos.length] };
+          }),
+        ),
+        catchError(() => of(null)),
+      ),
+  );
+  isExample = computed(() => this.real() === null);
+  loading = computed(() => this.real() === undefined);
+  pets = computed(() =>
+    search(this.real() ?? (this.isExample() ? EXAMPLES : []), { espece: this.espece(), from: this.from(), to: this.to(), max: this.max() }),
+  );
 
-  constructor() {
-    inject(DestroyRef).onDestroy(() => cancelAnimationFrame(this.frame));
-    if (globalThis.matchMedia?.('(prefers-reduced-motion: no-preference)').matches) this.play();
-  }
+  role = signal<'owner' | 'sitter'>('owner');
+  steps = computed(() => STEPS[this.role()]);
 
-  go(minute: number) {
-    this.pause();
-    this.minute.set(minute);
-  }
-
-  toggle() {
-    if (this.playing()) return this.pause();
-    if (this.minute() >= END) this.minute.set(START);
-    this.play();
-  }
-
-  /** La photo glisse légèrement avec le pointeur, pour donner de la profondeur. */
-  look(event: PointerEvent) {
-    const el = this.hero().nativeElement;
-    el.style.setProperty('--x', `${(0.5 - event.clientX / innerWidth) * 18}px`);
-    el.style.setProperty('--y', `${(0.5 - event.clientY / innerHeight) * 10}px`);
-  }
-
-  private play() {
-    this.playing.set(true);
-    let last = performance.now();
-    const tick = (now: number) => {
-      // Un onglet resté en arrière-plan ne doit pas faire sauter la journée.
-      const minute = Math.min(END, this.minute() + Math.min(now - last, 100) * 0.018);
-      last = now;
-      this.minute.set(minute);
-      if (minute >= END) this.playing.set(false);
-      else this.frame = requestAnimationFrame(tick);
-    };
-    this.frame = requestAnimationFrame(tick);
-  }
-
-  private pause() {
-    cancelAnimationFrame(this.frame);
-    this.playing.set(false);
+  reset() {
+    this.espece.set('');
+    this.from.set('');
+    this.to.set('');
+    this.max.set(MAX_PRICE);
   }
 }
