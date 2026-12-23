@@ -8,6 +8,6 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const links = [...fixture.nativeElement.querySelectorAll('nav a')].map((a) => a.textContent);
-    expect(links).toEqual(['Annonces', 'Mes animaux', 'Articles']);
+    expect(links).toEqual(['Annonces', 'Mes annonces', 'Mes animaux', 'Articles']);
   });
 });

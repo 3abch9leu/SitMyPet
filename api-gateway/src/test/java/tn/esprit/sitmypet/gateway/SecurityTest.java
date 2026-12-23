@@ -111,7 +111,9 @@ class SecurityTest {
     @Test
     void lectureSansCompteMaisPasEcriture() {
         assertThat(status("/api/animals/1", null)).isEqualTo(200);
+        assertThat(status("/api/animals/1/photos/2", null)).isEqualTo(200);
         assertThat(status("/api/animals", null)).isEqualTo(401);
+        assertThat(status("/api/announcements/manage", null)).isEqualTo(401);
         client.delete().uri("/api/animals/1").exchange().expectStatus().isUnauthorized();
     }
 

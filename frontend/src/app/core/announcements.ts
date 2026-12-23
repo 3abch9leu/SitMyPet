@@ -1,44 +1,68 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { catchError, forkJoin, map, of, switchMap } from 'rxjs';
+import { Animals } from './animals';
+import { API_URL } from './api';
 
-/** Seule adresse connue du frontend : la passerelle. */
-export const API_URL = 'http://localhost:8085/api';
+export interface Slot {
+  heureDebut: string;
+  heureFin: string | null;
+}
 
-export interface Announcement {
-  id: number;
-  ownerId: number;
+export interface AnnouncementInput {
   animalId: number;
+  typeGarde: string;
+  adresse: string;
   dateDebut: string;
   dateFin: string;
-  prix: number;
-  statut: string;
+  visitesParJour: number | null;
+  services: string | null;
+  remunerationMin: number;
+  remunerationMax: number;
+  horaires: Slot[];
 }
 
-export interface Animal {
+export interface Announcement extends AnnouncementInput {
   id: number;
   ownerId: number;
-  nom: string;
-  espece: string;
+  /** Prix affiché : le maximum. */
+  prix: number;
+  statut: 'OUVERTE' | 'POURVUE' | 'ANNULEE';
 }
+
+const URL = `${API_URL}/announcements`;
 
 @Injectable({ providedIn: 'root' })
 export class Announcements {
   private http = inject(HttpClient);
+  private animals = inject(Animals);
 
-  list() {
-    return this.http.get<Announcement[]>(`${API_URL}/announcements`);
+  /** Mes annonces, quel que soit leur statut. */
+  mine() {
+    return this.http.get<Announcement[]>(`${URL}/manage`);
   }
 
-  /** Annonces avec leur animal (null si animal-service ne répond pas). */
+  get(id: number) {
+    return this.http.get<Announcement>(`${URL}/${id}`);
+  }
+
+  save(announcement: AnnouncementInput, id?: number) {
+    return id ? this.http.put<Announcement>(`${URL}/${id}`, announcement) : this.http.post<Announcement>(URL, announcement);
+  }
+
+  cancel(id: number) {
+    return this.http.delete<void>(`${URL}/${id}`);
+  }
+
+  /** Annonces ouvertes avec leur animal (null si animal-service ne répond pas). */
   // shortcut: un appel par annonce, à remplacer par une liste d'animaux au-delà de quelques dizaines.
   withAnimals() {
-    return this.list().pipe(
+    return this.http.get<Announcement[]>(URL).pipe(
       switchMap((list) =>
         list.length
           ? forkJoin(
               list.map((a) =>
-                this.http.get<Animal>(`${API_URL}/animals/${a.animalId}`).pipe(
+                this.animals.get(a.animalId).pipe(
                   catchError(() => of(null)),
                   map((animal) => ({ ...a, animal })),
                 ),

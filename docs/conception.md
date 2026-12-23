@@ -8,31 +8,31 @@ Le super admin a aussi tous les droits de l'admin. « À ajouter » : le cas man
 
 | N° | Besoin | Acteur | Cas d'utilisation | Service | Membre |
 |---|---|---|---|---|---|
-| BF01 | S'inscrire comme propriétaire ou gardien | Utilisateur | s'inscrire | user | Amen |
-| BF02 | Se connecter et se déconnecter | Tous | s'authentifier | user | Amen |
-| BF03 | Gérer son profil | Tous | gérer son profil | user | Amen |
-| BF04 | Consulter les articles | Utilisateur | consulter les articles | article | Nour |
+| BF01 | S'inscrire comme propriétaire ou gardien | Utilisateur | s'inscrire | user | Mehdi |
+| BF02 | Se connecter et se déconnecter | Tous | s'authentifier | user | Mehdi |
+| BF03 | Gérer son profil | Tous | gérer son profil | user | Mehdi |
+| BF04 | Consulter les articles | Utilisateur | consulter les articles | article | Ines |
 | BF05 | Envoyer et recevoir des messages | Propriétaire, gardien | envoyer et recevoir des messages | messaging | Med |
 | BF06 | Recevoir et lire ses notifications | Utilisateur | **à ajouter** | notification | Med |
-| BF07 | Gérer ses animaux et leurs photos | Propriétaire | gérer les animaux | animal | Nour |
-| BF08 | Publier, modifier et annuler ses annonces | Propriétaire | gérer ses annonces de recherche de garde | announcement | Mehdi |
-| BF09 | Rechercher un gardien et consulter son profil | Propriétaire | rechercher des gardiens | user | Amen |
-| BF10 | Accepter ou refuser une postulation | Propriétaire | **à ajouter** | booking | Mehdi |
-| BF11 | Payer une garde (paiement simulé) | Propriétaire | **à ajouter** | payment | Ines |
-| BF12 | Rechercher une annonce par animal, dates et prix | Gardien | **à ajouter** | announcement | Mehdi |
-| BF13 | Postuler à une annonce ou retirer sa postulation | Gardien | postuler à des annonces de recherche de garde | booking | Mehdi |
-| BF14 | Suivre ses gardes en cours | Gardien | gérer ses gardes en cours | booking | Mehdi |
-| BF15 | Déposer et suivre une réclamation (à valider) | Propriétaire, gardien | **à ajouter** | booking | Mehdi |
-| BF16 | Gérer les propriétaires | Admin | gérer les propriétaires | user | Amen |
-| BF17 | Gérer les gardiens et vérifier leur profil | Admin | gérer les gardiens | user | Amen |
-| BF18 | Gérer tous les animaux | Admin | gérer les animaux | animal | Nour |
-| BF19 | Gérer toutes les annonces | Admin | gérer les recherches de garde | announcement | Mehdi |
-| BF20 | Gérer les postulations | Admin | gérer les postulations | booking | Mehdi |
-| BF21 | Rédiger, publier et supprimer les articles | Admin | gérer les articles | article | Nour |
-| BF22 | Suivre et rembourser les paiements | Admin | **à ajouter** | payment | Ines |
-| BF23 | Traiter les réclamations (à valider) | Admin | **à ajouter** | booking | Mehdi |
+| BF07 | Gérer ses animaux et leurs photos | Propriétaire | gérer les animaux | animal | Aziz |
+| BF08 | Publier, modifier et annuler ses annonces | Propriétaire | gérer ses annonces de recherche de garde | announcement | Aziz |
+| BF09 | Rechercher un gardien et consulter son profil | Propriétaire | rechercher des gardiens | user | Mehdi |
+| BF10 | Accepter ou refuser une postulation | Propriétaire | **à ajouter** | booking | Amen |
+| BF11 | Payer une garde (paiement simulé) | Propriétaire | **à ajouter** | payment | Nour |
+| BF12 | Rechercher une annonce par animal, dates et prix | Gardien | **à ajouter** | announcement | Aziz |
+| BF13 | Postuler à une annonce ou retirer sa postulation | Gardien | postuler à des annonces de recherche de garde | booking | Amen |
+| BF14 | Suivre ses gardes en cours | Gardien | gérer ses gardes en cours | booking | Amen |
+| BF15 | Déposer et suivre une réclamation (à valider) | Propriétaire, gardien | **à ajouter** | booking | Amen |
+| BF16 | Gérer les propriétaires | Admin | gérer les propriétaires | user | Mehdi |
+| BF17 | Gérer les gardiens et vérifier leur profil | Admin | gérer les gardiens | user | Mehdi |
+| BF18 | Gérer tous les animaux | Admin | gérer les animaux | animal | Aziz |
+| BF19 | Gérer toutes les annonces | Admin | gérer les recherches de garde | announcement | Aziz |
+| BF20 | Gérer les postulations | Admin | gérer les postulations | booking | Amen |
+| BF21 | Rédiger, publier et supprimer les articles | Admin | gérer les articles | article | Ines |
+| BF22 | Suivre et rembourser les paiements | Admin | **à ajouter** | payment | Nour |
+| BF23 | Traiter les réclamations (à valider) | Admin | **à ajouter** | booking | Amen |
 | BF24 | Consulter le tableau de bord | Admin | **à ajouter** | dashboard | Ines |
-| BF25 | Gérer les administrateurs | Super admin | gérer les administrateurs | user | Amen |
+| BF25 | Gérer les administrateurs | Super admin | gérer les administrateurs | user | Mehdi |
 
 ## 2. Règles communes aux bases
 
@@ -59,7 +59,7 @@ namespace user_service {
 }
 namespace animal_service {
   class Animal
-  class AnimalMedia
+  class AnimalPhoto
 }
 namespace article_service {
   class Article
@@ -85,7 +85,7 @@ namespace notification_service {
 }
 User "1" *-- "0..1" SitterProfile
 SitterProfile "1" *-- "1..*" Address
-Animal "1" *-- "0..*" AnimalMedia
+Animal "1" *-- "0..*" AnimalPhoto
 Announcement "1" *-- "0..*" Slot
 Application "1" -- "0..1" Booking
 Booking "0..1" -- "0..*" Complaint
@@ -102,7 +102,7 @@ Notification ..> User : userId
 
 ## 4. Tables de chaque service
 
-### user-service (Amen) : `user_db`
+### user-service (Mehdi) : `user_db`
 
 ```mermaid
 erDiagram
@@ -145,11 +145,11 @@ erDiagram
 - L'héritage du diagramme devient la colonne `role`, plus `sitter_profiles` pour ce qui est propre au gardien.
 - `mot_de_passe` ne sort jamais de l'API. Une inscription publique ne peut créer que OWNER ou SITTER.
 
-### animal-service (Nour) : `animal_db`
+### animal-service (Aziz) : `animal_db`
 
 ```mermaid
 erDiagram
-  animals ||--o{ animal_media : "médias"
+  animals ||--o{ animal_photos : "photos"
   animals {
     bigint id PK
     bigint owner_id "réf. user-service"
@@ -166,20 +166,20 @@ erDiagram
     boolean dossier_medical
     boolean etat_critique
   }
-  animal_media {
+  animal_photos {
     bigint id PK
     bigint animal_id FK
-    varchar url
-    enum type
-    boolean principale
+    varchar content_type
+    longblob data
   }
 ```
 
 - `espece` : chat, chien, tortue, lapin, oiseau, poisson, souris, en minuscules comme le site les attend.
-- `sexe` : MALE, FEMELLE. `type` : IMAGE, VIDEO.
-- Supprimer un animal supprime ses médias.
+- `sexe` : MALE, FEMELLE.
+- Photos JPEG, PNG ou WebP, 5 Mo et 6 par animal au maximum ; la première est la principale. Lues sur `/api/animals/{id}/photos/{photo}`.
+- Supprimer un animal supprime ses photos.
 
-### article-service (Nour) : `article_db`
+### article-service (Ines) : `article_db`
 
 ```mermaid
 erDiagram
@@ -196,7 +196,7 @@ erDiagram
 
 - Seuls les articles publiés sont visibles hors administration.
 
-### announcement-service (Mehdi) : `announcement_db`
+### announcement-service (Aziz) : `announcement_db`
 
 ```mermaid
 erDiagram
@@ -207,8 +207,6 @@ erDiagram
     bigint animal_id "réf. animal-service"
     enum type_garde
     varchar adresse
-    decimal latitude "9,6, optionnel"
-    decimal longitude "9,6, optionnel"
     date date_debut
     date date_fin
     int visites_par_jour "optionnel"
@@ -219,9 +217,8 @@ erDiagram
     datetime date_creation
   }
   slots {
-    bigint id PK
-    bigint announcement_id FK
-    int ordre
+    bigint announcement_id PK, FK
+    int ordre PK
     time heure_debut
     time heure_fin "optionnel"
   }
@@ -230,9 +227,11 @@ erDiagram
 - `type_garde` : CHEZ_PROPRIETAIRE, EN_CHENIL. `statut` : OUVERTE, POURVUE, ANNULEE.
 - Le champ `prix` du contrat = `remuneration_max`. L'API peut renvoyer aussi le minimum.
 - `date_fin` ≥ `date_debut` et `remuneration_max` ≥ `remuneration_min` ≥ 0.
-- La liste publique ne renvoie que les annonces OUVERTE : le site affiche tout ce qu'il reçoit.
+- La liste publique ne renvoie que les annonces OUVERTE qui n'ont pas encore commencé.
+- Supprimer une annonce la passe en ANNULEE : une postulation peut y faire référence.
+- Quand une postulation est acceptée, `booking-service` appelle `PUT /api/announcements/{id}/filled` (POURVUE). 409 si elle n'est plus ouverte.
 
-### booking-service (Mehdi) : `booking_db`
+### booking-service (Amen) : `booking_db`
 
 ```mermaid
 erDiagram
@@ -272,7 +271,7 @@ erDiagram
 - Accepter une postulation crée la garde et refuse les autres. Dates et prix sont copiés : modifier l'annonce ensuite ne change pas une garde conclue.
 - `complaints` (réclamations) **est à valider** : `priorite` BASSE, NORMALE, HAUTE ; `statut` EN_ATTENTE, RESOLUE. La route `/api/complaints/**` n'existe pas encore dans la passerelle.
 
-### payment-service (Ines) : `payment_db`
+### payment-service (Nour) : `payment_db`
 
 ```mermaid
 erDiagram
@@ -357,9 +356,11 @@ erDiagram
 
 **À décider ensemble**
 
-1. **Réclamations** : dans les maquettes, dans aucun service. Proposition : `booking-service` (Mehdi), sinon les retirer des maquettes.
+1. **Réclamations** : dans les maquettes, dans aucun service. Proposition du groupe : `booking-service` (Amen), écran admin par Ines.
 2. **PetBotMessage** (chatbot) : dans le diagramme de classes, mais dans aucun besoin. Proposition : le retirer.
 3. **Événements** : dans le menu admin des maquettes seulement. Proposition : les retirer.
 4. **Type de garde** : la deuxième valeur est coupée dans le diagramme ; « En chenil » vient des maquettes. À confirmer.
 5. **Prix** : les diapos ont un minimum et un maximum, le contrat un seul `prix`. Proposition : `prix` = le maximum.
 6. **ACACED** est un certificat français : le garder ou le remplacer par un justificatif local ?
+7. **Transaction, Refund** (paiements) et **Category** (articles) : dans la nouvelle répartition, pas dans les tables. En a-t-on besoin ?
+8. **Messagerie WebSocket** : demande une route et un contrôle du jeton dans la passerelle. Commencer par des messages simples.

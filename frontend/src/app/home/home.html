@@ -9,47 +9,11 @@
   }
   <div class="front">
     <h1>Trouvez un animal à garder, ou un gardien pour le vôtre.</h1>
-    <form (submit)="$event.preventDefault(); results.scrollIntoView()">
-      <fieldset>
-        <legend>Animal</legend>
-        @for (c of choices; track c[0]) {
-          <label><input type="radio" name="espece" [value]="c[0]" [checked]="espece() === c[0]" (change)="espece.set(c[0])"><span>{{ c[1] }}</span></label>
-        }
-      </fieldset>
-      <label class="field">Du<input type="date" name="from" [value]="from()" (change)="from.set($any($event.target).value)"></label>
-      <label class="field">Au<input type="date" name="to" [min]="from()" [value]="to()" (change)="to.set($any($event.target).value)"></label>
-      <label class="field price">Prix maximum : {{ max() < maxPrice ? max() + ' DT' : 'tous' }}<input type="range" name="max" min="20" [max]="maxPrice" step="5" [value]="max()" (input)="max.set(+$any($event.target).value)"></label>
-      <button class="btn dark">Voir les animaux</button>
-    </form>
+    <app-search-form (found)="results.scrollIntoView()" />
   </div>
 </section>
 
-<section class="results" #results>
-  <div class="top">
-    <h2>Ils cherchent un gardien</h2>
-    <p role="status">
-      @if (loading()) { Recherche des annonces… } @else { {{ pets().length }} {{ pets().length > 1 ? 'animaux correspondent' : 'animal correspond' }} à votre recherche. }
-      @if (isExample()) { <small>Ces annonces sont des exemples : les vraies s'afficheront dès que le service répondra.</small> } @else { <small>Photos d'illustration.</small> }
-    </p>
-  </div>
-  <ul>
-    @for (p of pets(); track p.id) {
-      <li>
-        <a class="pet" routerLink="/annonces">
-          @if (p.photo) { <img [src]="'photos/' + p.photo + '.webp'" alt="" width="750" height="1000" loading="lazy"> } @else { <img class="none" src="paws.svg" alt=""> }
-          <span><b>{{ p.nom }}</b><strong>{{ p.prix }} DT</strong></span>
-          <em>{{ p.dateDebut | date: 'dd/MM' }} au {{ p.dateFin | date: 'dd/MM' }}</em>
-        </a>
-      </li>
-    }
-    @if (!loading()) {
-      <li class="yours">
-        <h3>{{ pets().length ? 'Et le vôtre ?' : 'Personne à ces dates.' }}</h3>
-        @if (pets().length) { <a class="btn" routerLink="/inscription">Publier son annonce</a> } @else { <button class="btn" type="button" (click)="reset()">Tout afficher</button> }
-      </li>
-    }
-  </ul>
-</section>
+<section class="results" #results><app-pet-list heading="Ils cherchent un gardien" /></section>
 
 <section class="how">
   <div>

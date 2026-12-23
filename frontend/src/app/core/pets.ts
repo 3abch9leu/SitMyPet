@@ -5,6 +5,7 @@ export interface Pet {
   dateDebut: string;
   dateFin: string;
   prix: number;
+  /** Adresse de la photo du propriétaire, ou nom d'une photo d'illustration du site. */
   photo?: string;
 }
 
@@ -32,6 +33,8 @@ export const EXAMPLES: Pet[] = [
   { id: -6, nom: 'Banane', espece: 'chien', dateDebut: '2027-02-19', dateFin: '2027-02-21', prix: 70, photo: 'bouledogue' },
   { id: -7, nom: 'Gris-Gris', espece: 'lapin', dateDebut: '2027-03-01', dateFin: '2027-03-05', prix: 30, photo: 'lapin' },
 ];
+
+export const src = (photo: string) => (photo.startsWith('http') ? photo : `photos/${photo}.webp`);
 
 /** Les dates sont en AAAA-MM-JJ : l'ordre alphabétique est l'ordre du calendrier. */
 export function search(pets: Pet[], s: Search) {

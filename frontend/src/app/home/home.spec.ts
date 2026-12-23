@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { API_URL } from '../core/announcements';
+import { API_URL } from '../core/api';
 import { Home } from './home';
 
 describe('Home', () => {

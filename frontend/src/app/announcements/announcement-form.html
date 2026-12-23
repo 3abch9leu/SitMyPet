@@ -1,0 +1,44 @@
+<header class="page-head"><h1>{{ id() ? 'Modifier mon annonce' : 'Publier une annonce' }}</h1></header>
+<section class="page">
+  @if (animals(); as list) {
+    @if (list.length) {
+      <form class="sheet" [formGroup]="form" (ngSubmit)="save()" ngNativeValidate>
+        <label class="field">Animal
+          <select formControlName="animalId" required>
+            <option [ngValue]="null" disabled>Choisir</option>
+            @for (a of list; track a.id) { <option [ngValue]="a.id">{{ a.nom }}</option> }
+          </select>
+        </label>
+        <label class="field">Garde
+          <select formControlName="typeGarde" required>
+            <option value="CHEZ_PROPRIETAIRE">chez moi</option>
+            <option value="EN_CHENIL">en chenil</option>
+          </select>
+        </label>
+        <label class="field">Du<input type="date" formControlName="dateDebut" required [min]="today"></label>
+        <label class="field">Au<input type="date" formControlName="dateFin" required [min]="form.value.dateDebut || today"></label>
+        <label class="field">Prix minimum en DT<input type="number" formControlName="remunerationMin" required min="0" max="999999" step="0.01"></label>
+        <label class="field">Prix maximum en DT<input type="number" formControlName="remunerationMax" required [min]="form.value.remunerationMin ?? 0" max="999999" step="0.01"></label>
+        <label class="field">Quartier et ville (visible par tous)<input formControlName="adresse" required maxlength="255" pattern=".*\S.*"></label>
+        <label class="field">Visites par jour (facultatif)<input type="number" formControlName="visitesParJour" min="1" max="10"></label>
+        <label class="field wide">Ce que le gardien doit faire (facultatif)<textarea formControlName="services" rows="4" maxlength="1000"></textarea></label>
+        <h2 class="wide">Horaires (facultatif)</h2>
+        <div class="wide" formArrayName="horaires">
+          @for (h of form.controls.horaires.controls; track h) {
+            <div class="slot" [formGroupName]="$index">
+              <label class="field">De<input type="time" formControlName="heureDebut" required></label>
+              <label class="field">À (facultatif)<input type="time" formControlName="heureFin"></label>
+              <button class="link" type="button" (click)="form.controls.horaires.removeAt($index)">Retirer</button>
+            </div>
+          }
+          @if (form.controls.horaires.length < 10) { <button class="btn ghost" type="button" (click)="addSlot()">Ajouter un horaire</button> }
+        </div>
+        @if (error()) { <p class="error wide" role="alert">{{ error() }}</p> }
+        <p class="wide actions"><button class="btn dark" [disabled]="busy()">{{ busy() ? 'Un instant…' : id() ? 'Enregistrer' : 'Publier' }}</button><a class="btn ghost" routerLink="/mes-annonces">Retour</a></p>
+      </form>
+    } @else {
+      <p class="none">Une annonce présente un animal. Commencez par ajouter le vôtre.</p>
+      <a class="btn dark" routerLink="/animaux/nouveau">Ajouter un animal</a>
+    }
+  } @else if (error()) { <p class="error" role="alert">{{ error() }}</p> } @else { <p role="status">Chargement…</p> }
+</section>

@@ -1,10 +1,8 @@
-import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { catchError, map, of } from 'rxjs';
-import { Announcements } from '../core/announcements';
-import { EXAMPLES, MAX_PRICE, Pet, PHOTOS, search } from './pets';
+import { PetSearch } from '../core/pet-search';
+import { PetList } from '../shared/pet-list';
+import { SearchForm } from '../shared/search-form';
 
 const STEPS = {
   owner: [
@@ -23,54 +21,25 @@ const STEPS = {
 
 @Component({
   selector: 'app-home',
-  imports: [DatePipe, RouterLink],
+  imports: [PetList, RouterLink, SearchForm],
   templateUrl: './home.html',
   styleUrl: './home.css',
   host: { '[attr.data-scene]': 'scene()' },
 })
 export class Home {
-  readonly maxPrice = MAX_PRICE;
-  readonly choices = [['', 'Tous'], ['chien', 'Chien'], ['chat', 'Chat'], ['lapin', 'Lapin']];
   readonly scenes = [
     { espece: 'chien', words: ['Gardez-', 'moi !'] },
     { espece: 'chat', words: ['Moi,', 'moi !'] },
     { espece: 'lapin', words: ['Et', 'moi ?'] },
   ];
 
-  espece = signal('');
-  from = signal('');
-  to = signal('');
-  max = signal(MAX_PRICE);
-  scene = computed(() => this.espece() || 'chien');
+  private search = inject(PetSearch);
+  scene = computed(() => this.search.espece() || 'chien');
 
-  /** undefined : chargement, null : service injoignable. */
-  private real = toSignal(
-    inject(Announcements)
-      .withAnimals()
-      .pipe(
-        map((list) =>
-          list.map((a, i): Pet => {
-            const espece = a.animal?.espece?.toLowerCase() ?? '';
-            const photos = PHOTOS[espece];
-            return { ...a, espece, nom: a.animal?.nom ?? 'Animal à garder', photo: photos?.[i % photos.length] };
-          }),
-        ),
-        catchError(() => of(null)),
-      ),
-  );
-  isExample = computed(() => this.real() === null);
-  loading = computed(() => this.real() === undefined);
-  pets = computed(() =>
-    search(this.real() ?? (this.isExample() ? EXAMPLES : []), { espece: this.espece(), from: this.from(), to: this.to(), max: this.max() }),
-  );
+  constructor() {
+    this.search.load();
+  }
 
   role = signal<'owner' | 'sitter'>('owner');
   steps = computed(() => STEPS[this.role()]);
-
-  reset() {
-    this.espece.set('');
-    this.from.set('');
-    this.to.set('');
-    this.max.set(MAX_PRICE);
-  }
 }

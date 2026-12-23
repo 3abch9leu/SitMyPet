@@ -1,0 +1,24 @@
+<div class="top">
+  <h2>{{ heading() }}</h2>
+  <p role="status">
+    @if (s.loading()) { Recherche des annonces… } @else { {{ s.pets().length }} {{ s.pets().length > 1 ? 'animaux correspondent' : 'animal correspond' }} à votre recherche. }
+    @if (s.isExample()) { <small>Ces annonces sont des exemples : les vraies s'afficheront dès que le service répondra.</small> } @else { <small>Une photo d'illustration remplace celle qui manque.</small> }
+  </p>
+</div>
+<ul class="cards">
+  @for (p of s.pets(); track p.id) {
+    <li>
+      <a class="pet" [routerLink]="p.id > 0 ? ['/annonces', p.id] : '/annonces'">
+        @if (p.photo) { <img class="photo" [src]="src(p.photo)" alt="" width="750" height="1000" loading="lazy"> } @else { <img class="photo none" src="paws.svg" alt=""> }
+        <span><b>{{ p.nom }}</b><strong>{{ p.prix }} DT</strong></span>
+        <em>{{ p.dateDebut | date: 'dd/MM' }} au {{ p.dateFin | date: 'dd/MM' }}</em>
+      </a>
+    </li>
+  }
+  @if (!s.loading()) {
+    <li class="yours">
+      <h3>{{ s.pets().length ? 'Et le vôtre ?' : 'Personne à ces dates.' }}</h3>
+      @if (s.pets().length) { <a class="btn" routerLink="/annonces/nouvelle">Publier son annonce</a> } @else { <button class="btn" type="button" (click)="s.reset()">Tout afficher</button> }
+    </li>
+  }
+</ul>

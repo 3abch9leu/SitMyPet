@@ -36,8 +36,10 @@ public class SecurityConfig {
                 .cors(Customizer.withDefaults())
                 .authorizeExchange(auth -> auth
                         .pathMatchers("/api/auth/**").permitAll()
+                        .pathMatchers("/api/announcements/manage").authenticated()
                         // Lecture sans compte : la page d'accueil en a besoin.
-                        .pathMatchers(HttpMethod.GET, "/api/announcements/**", "/api/articles/**", "/api/animals/{id}")
+                        .pathMatchers(HttpMethod.GET, "/api/announcements/**", "/api/articles/**", "/api/animals/{id}",
+                                "/api/animals/{id}/photos/{photo}")
                         .permitAll()
                         .pathMatchers("/docs/*", "/swagger-ui.html", "/swagger-ui/**", "/webjars/**", "/v3/api-docs/**")
                         .permitAll()

@@ -4,13 +4,13 @@
 <p>Projet intégré ESPRIT, module Applications Web Distribuées. Application web qui met en relation propriétaires d'animaux et pet sitters. Rôles : propriétaire, sitter, admin, super admin.<br><b>Proposition à valider ensemble avant de coder.</b> Noms, ports et routes viennent de nous, pas du cours.</p>
 <h2>1. Qui fait quoi</h2>
 <table><tr><th>Membre</th><th>Service</th><th>Port</th><th>Base</th><th>Routes (via la passerelle)</th></tr>
-<tr><td>Aziz Nasri</td><td>eureka-server<br>api-gateway<br>config-server<br>Docker Compose</td><td>8761<br>8085<br>8888</td><td>-</td><td>intégration de tous les services</td></tr>
-<tr><td>Amen Naffeti</td><td>user-service (connexion, rôles, JWT)</td><td>8081</td><td>user_db</td><td>/api/auth/**, /api/users/**</td></tr>
-<tr><td rowspan="2">Nour Elhouda Ben Ali</td><td>animal-service</td><td>8082</td><td>animal_db</td><td>/api/animals/**</td></tr>
-<tr><td>article-service</td><td>8083</td><td>article_db</td><td>/api/articles/**</td></tr>
-<tr><td rowspan="2">Mehdi Abbes</td><td>announcement-service</td><td>8084</td><td>announcement_db</td><td>/api/announcements/**</td></tr>
-<tr><td>booking-service</td><td>8086</td><td>booking_db</td><td>/api/applications/**, /api/bookings/**</td></tr>
-<tr><td rowspan="2">Ines Gtari</td><td>payment-service (paiement simulé)</td><td>8087</td><td>payment_db</td><td>/api/payments/**</td></tr>
+<tr><td rowspan="3">Aziz Nasri</td><td>eureka-server, api-gateway, config-server, Docker Compose</td><td>8761<br>8085<br>8888</td><td>-</td><td>intégration de tous les services</td></tr>
+<tr><td>animal-service</td><td>8082</td><td>animal_db</td><td>/api/animals/**</td></tr>
+<tr><td>announcement-service</td><td>8084</td><td>announcement_db</td><td>/api/announcements/**</td></tr>
+<tr><td rowspan="1">Mehdi Abbes</td><td>user-service (connexion, rôles, JWT)</td><td>8081</td><td>user_db</td><td>/api/auth/**, /api/users/**</td></tr>
+<tr><td rowspan="1">Amen Naffeti</td><td>booking-service</td><td>8086</td><td>booking_db</td><td>/api/applications/**, /api/bookings/**</td></tr>
+<tr><td rowspan="1">Nour Elhouda Ben Ali</td><td>payment-service (paiement simulé)</td><td>8087</td><td>payment_db</td><td>/api/payments/**</td></tr>
+<tr><td rowspan="2">Ines Gtari</td><td>article-service</td><td>8083</td><td>article_db</td><td>/api/articles/**</td></tr>
 <tr><td>dashboard-service</td><td>8088</td><td>dashboard_db si besoin</td><td>/api/dashboard/**</td></tr>
 <tr><td rowspan="2">Med Belhoula</td><td>messaging-service</td><td>8089</td><td>messaging_db</td><td>/api/conversations/**, /api/messages/**</td></tr>
 <tr><td>notification-service</td><td>8090</td><td>notification_db</td><td>/api/notifications/**</td></tr></table>
@@ -25,9 +25,10 @@
 <li>Aucun mot de passe ni clé dans Git : utiliser des variables d'environnement.</li></ul>
 <h2>3. Contrats entre services</h2>
 <table><tr><th>Appel</th><th>Réponse ou corps</th><th>Fourni par</th></tr>
-<tr><td>GET /api/users/{id}</td><td>{id, nom, email, role}</td><td>Amen</td></tr>
-<tr><td>GET /api/animals/{id}</td><td>{id, ownerId, nom, espece}</td><td>Nour</td></tr>
-<tr><td>GET /api/announcements/{id}</td><td>{id, ownerId, animalId, dateDebut, dateFin, prix, statut}</td><td>Mehdi</td></tr>
+<tr><td>GET /api/users/{id}</td><td>{id, nom, email, role}</td><td>Mehdi</td></tr>
+<tr><td>GET /api/animals/{id}</td><td>{id, ownerId, nom, espece}</td><td>Aziz</td></tr>
+<tr><td>GET /api/announcements/{id}</td><td>{id, ownerId, animalId, dateDebut, dateFin, prix, statut}</td><td>Aziz</td></tr>
+<tr><td>PUT /api/announcements/{id}/filled</td><td>204, ou 409 si elle n'est plus ouverte. Appelé par booking-service quand un gardien est accepté</td><td>Aziz</td></tr>
 <tr><td>POST /api/notifications</td><td>{userId, message}</td><td>Med</td></tr></table>
 <p>Jeton JWT : <code>sub</code> = id de l'utilisateur, <code>role</code> = OWNER, SITTER, ADMIN ou SUPER_ADMIN. En-tête <code>Authorization: Bearer ...</code>. Tout changement de contrat est annoncé au groupe.</p>
 <h2>4. Configuration de base (exemple : animal-service)</h2>
@@ -60,5 +61,5 @@ Propose un plan pour mon service seulement, puis attends mon accord.
 Respecte les noms, ports, routes et contrats du PDF. Ne modifie pas le code des autres.
 Construis étape par étape, teste chaque étape et explique-la pour que je puisse la présenter.</pre>
 <h2>8. À décider ensemble</h2>
-<ul><li>Date limite et critères de notation.</li><li>Application bureau promise dans nos diapos : on la fait ou on la retire ?</li><li>Réclamations (dans les maquettes, dans aucun service) : proposition, booking-service.</li></ul>
+<ul><li>Date limite et critères de notation.</li><li>Application bureau promise dans nos diapos : on la fait ou on la retire ?</li><li>Réclamations (dans les maquettes, dans aucun service) : proposition, booking-service (Amen) avec l'écran admin par Ines.</li></ul>
 </html>

@@ -25,6 +25,8 @@
     <module>eureka-server</module>
     <module>api-gateway</module>
     <module>service-template</module>
+    <module>animal-service</module>
+    <module>announcement-service</module>
   </modules>
 
   <dependencyManagement>

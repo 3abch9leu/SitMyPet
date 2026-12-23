@@ -72,5 +72,15 @@ services:
     build: {context: ., args: {MODULE: service-template}}
     environment: {<<: *env, PORT: 8099}
 
+  animal-service:
+    <<: *service
+    build: {context: ., args: {MODULE: animal-service}}
+    environment: {<<: *env, PORT: 8082}
+
+  announcement-service:
+    <<: *service
+    build: {context: ., args: {MODULE: announcement-service}}
+    environment: {<<: *env, PORT: 8084}
+
 volumes:
   mysql-data:

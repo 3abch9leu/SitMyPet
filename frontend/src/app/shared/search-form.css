@@ -1,0 +1,17 @@
+form { display: flex; align-items: end; gap: 14px 30px; padding: 18px 20px 18px 26px; background: #fff; border-radius: 22px; box-shadow: 0 18px 50px #1b144030; }
+fieldset { border: 0; margin: 0; padding: 0; display: flex; gap: 6px; }
+legend, .field { font-size: 14px; font-weight: 600; }
+legend { margin-bottom: 4px; }
+fieldset label { position: relative; }
+fieldset input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+fieldset span { display: flex; align-items: center; min-height: 46px; padding: 0 17px; border-radius: 99px; background: #f1edf7; font-size: 16px; transition: background .2s; }
+fieldset input:checked + span { background: var(--c); }
+fieldset input:focus-visible + span { outline: 3px solid var(--violet); outline-offset: 2px; }
+.field { display: grid; gap: 4px; }
+.field input { min-height: 46px; border: 0; border-bottom: 2px solid var(--night); background: none; font: 500 16px var(--body); color: var(--night); }
+.price { flex: 1; font-variant-numeric: tabular-nums; }
+.field input[type=range] { width: 100%; margin: 0; border: 0; accent-color: var(--violet); }
+form .btn { flex: none; }
+
+@media (max-width: 1180px) { form { flex-wrap: wrap; } fieldset { width: 100%; } .field { flex: 1; } }
+@media (max-width: 760px) { form { padding: 18px; } fieldset span { padding: 0 14px; } .price { flex: 1 0 100%; } form .btn { width: 100%; } }

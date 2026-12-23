@@ -38,10 +38,10 @@ Service créé avant config-server : reprendre de `service-template` la dépenda
 ## Sécurité (JWT)
 La passerelle vérifie le jeton `Authorization: Bearer ...` : 401 sans jeton valide, 403 si le rôle ne suffit pas.
 
-- Sans compte : `/api/auth/**`, et en lecture `/api/announcements/**`, `/api/articles/**`, `/api/animals/{id}`.
+- Sans compte : `/api/auth/**`, et en lecture `/api/announcements/**`, `/api/articles/**`, `/api/animals/{id}` et ses photos (sauf `/api/announcements/manage`).
 - Admins seulement : `/api/dashboard/**`. Tout le reste : être connecté.
 - **Dans son service** : lire `@RequestHeader("X-User-Id")` et `@RequestHeader("X-User-Role")`, ajoutés par la passerelle après vérification. Chaque service vérifie lui-même qu'un utilisateur ne modifie que ses propres données.
-- **user-service (Amen)** crée le jeton : HS256 avec le même `JWT_SECRET`, `sub` = id, `role` = OWNER, SITTER, ADMIN ou SUPER_ADMIN, et `exp` obligatoire.
+- **user-service (Mehdi)** crée le jeton : HS256 avec le même `JWT_SECRET`, `sub` = id, `role` = OWNER, SITTER, ADMIN ou SUPER_ADMIN, et `exp` obligatoire.
 - En attendant, jeton de test d'une heure : `node --env-file=.env scripts/jeton.mjs 1 OWNER`. Le coller dans « Authorize » du Swagger.
 
 Un appel direct au port d'un service ne passe pas par ces contrôles : en déploiement, n'exposer que la passerelle.
@@ -57,6 +57,12 @@ Modèle à copier : `AnimalClient` dans `service-template`. Essai : `/api/exampl
 
 Supprimer `AnimalClient`, son test et la route d'exemple si son service n'appelle personne.
 
+## Animaux et annonces (Aziz)
+- `animal-service` (8082) : `/api/animals`, et ses photos en `POST /api/animals/{id}/photos` (champ `photo`).
+- `announcement-service` (8084) : `/api/announcements` (ouvertes, pour tous), `/api/announcements/manage` (les siennes, ou toutes pour un admin). Il vérifie dans `animal-service` que l'animal appartient bien au propriétaire ; s'il ne répond pas, la publication est refusée (503).
+- **Pour booking-service (Amen)** : quand un gardien est accepté, appeler `PUT /api/announcements/{id}/filled` en transmettant `X-User-Id` et `X-User-Role`. 409 : l'annonce n'est plus ouverte, ne pas créer la garde.
+- **Dashboard (Ines)** : `GET /api/animals` et `GET /api/announcements/manage` avec un rôle admin renvoient tout.
+
 ## Plusieurs instances
 Lancer une deuxième copie : ajouter `--server.port=8098` à la commande du service. La passerelle répartit en Round Robin, et au hasard pour `service-template` (`RandomLoadBalancing`). Si une copie s'arrête, les lectures passent à l'autre.
 
@@ -66,6 +72,9 @@ Une fois : `npm install` dans `frontend`. Puis `npm start` : http://localhost:42
 - Couleurs, boutons et titres partagés : `frontend/src/styles.css`. Les réutiliser dans chaque écran.
 - Chacun remplace sa page provisoire (`pending(...)`) dans `frontend/src/app/app.routes.ts`.
 - Les appels passent toujours par `API_URL`, donc par la passerelle.
+- Styles de page déjà prêts : `page-head`, `page`, `cards`, `sheet` (formulaire), `error`. Modèle : `frontend/src/app/animals`.
+- Le jeton est ajouté tout seul aux appels (`core/session.ts`). Page réservée aux connectés : `canActivate: [connected]`.
+- **Page Connexion (Mehdi)** : remplacer `pending/test-login.ts` ; après la connexion, appeler `session.open(jeton)`. En attendant, elle accepte un jeton de test.
 - Tests : `npm test -- --watch=false`
 
 ## Créer son service

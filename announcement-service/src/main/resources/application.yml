@@ -1,0 +1,56 @@
+server:
+  port: 8084
+spring:
+  application:
+    name: announcement-service
+  config:
+    # optional : le service démarre aussi sans config-server.
+    # .env : mots de passe locaux, cherché dans la racine du dépôt puis dans le dossier parent.
+    import:
+      - optional:configserver:${CONFIG_URL:http://localhost:8888}
+      - optional:file:./.env[.properties]
+      - optional:file:../.env[.properties]
+  cloud:
+    openfeign:
+      circuitbreaker:
+        enabled: true
+      client:
+        config:
+          default:
+            connect-timeout: 1000
+            read-timeout: 2000
+    circuitbreaker:
+      resilience4j:
+        # Les délais de Feign ci-dessus suffisent.
+        disable-time-limiter: true
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:3306/announcement_db?createDatabaseIfNotExist=true
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      # Horaires de toute une liste en une requête, pas une par annonce.
+      hibernate.default_batch_fetch_size: 100
+  mvc:
+    problemdetails:
+      enabled: true
+# Après 5 appels dont au moins la moitié en échec, ne plus appeler le service pendant 10 secondes.
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 2
+        ignore-exceptions: feign.FeignException$NotFound
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+  instance:
+    prefer-ip-address: true

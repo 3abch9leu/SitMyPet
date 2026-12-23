@@ -1,0 +1,6 @@
+# Profil sans MySQL : les données disparaissent à l'arrêt du service.
+spring:
+  datasource:
+    url: jdbc:h2:mem:animal_db
+    username: sa
+    password: ""
