@@ -3,6 +3,9 @@ server:
 spring:
   application:
     name: service-template
+  config:
+    # optional : le service démarre aussi sans config-server.
+    import: optional:configserver:${CONFIG_URL:http://localhost:8888}
   datasource:
     url: jdbc:mysql://${DB_HOST:localhost}:3306/template_db?createDatabaseIfNotExist=true
     username: ${DB_USER}

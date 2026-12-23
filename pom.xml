@@ -20,6 +20,7 @@
 
   <!-- Chaque membre ajoute ici le dossier de son service. -->
   <modules>
+    <module>config-server</module>
     <module>eureka-server</module>
     <module>api-gateway</module>
     <module>service-template</module>

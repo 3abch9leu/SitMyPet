@@ -1,0 +1,13 @@
+server:
+  port: 8888
+spring:
+  application:
+    name: config-server
+  profiles:
+    active: native
+  cloud:
+    config:
+      server:
+        native:
+          # Lancé depuis la racine du dépôt ou depuis config-server.
+          search-locations: ${CONFIG_DIR:file:./config-repo,file:../config-repo}
