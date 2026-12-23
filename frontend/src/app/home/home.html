@@ -1,139 +1,9 @@
-<section class="hero" #hero (pointermove)="look($event)"
-  [style.--top]="light().top" [style.--low]="light().low" [style.--sea]="light().sea"
-  [style.--wall]="light().wall" [style.--beam]="light().beam" [style.--lamp]="light().lamp">
+<section class="hero" #hero (pointermove)="look($event)">
   <div class="room">
-  <div class="scene">
-    <svg viewBox="0 0 1440 820" preserveAspectRatio="xMaxYMax meet" role="img" aria-label="Un salon avec un chien et un chat, devant une fenêtre ouverte sur un village au bord de la mer">
-      <defs>
-        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="s-top" /><stop offset="1" class="s-low" /></linearGradient>
-        <radialGradient id="glow"><stop offset="0" stop-color="#ffdf8a" stop-opacity=".75" /><stop offset="1" stop-color="#ffdf8a" stop-opacity="0" /></radialGradient>
-        <clipPath id="pane"><path d="M760 570V380a270 270 0 0 1 540 0v190Z" /></clipPath>
-
-        <g id="dog-sleep">
-          <path d="M92-14q40 4 74-6" class="fur line" />
-          <path d="M-120 0c-6-70 60-112 128-104 76 8 118 60 104 104Z" class="fur" />
-          <path d="M20-6c10-46 60-52 88-24 6 10 6 20 4 24Z" class="fur-dark" />
-          <path d="M-168-26c0-36 34-58 66-54 34 4 54 30 48 56-6 24-34 26-62 26-34 0-52-6-52-28Z" class="fur" />
-          <path d="M-168-24c4-18 24-26 44-22 16 6 14 34 2 46-30 2-46-6-46-24Z" class="white" />
-          <path d="M-82-78c34-2 50 34 36 62-24 4-44-28-36-62Z" class="fur-dark" />
-          <ellipse cx="-164" cy="-32" rx="9" ry="7" class="ink" />
-          <path d="M-122-48q9 9 20 2" class="ink-line" />
-          <path d="M-56-12q14-20 6-46" class="collar" />
-        </g>
-        <g id="cat-sleep">
-            <path d="M-92 0c-6-46 34-76 92-74 56 2 90 34 84 74Z" class="cat" />
-            <path d="M10-73c50 4 80 34 74 73H44C52-30 38-56 10-73Z" class="patch" />
-            <path d="M-104-24c0-14 4-24 10-34 0-12 2-20 6-24 8 2 14 6 18 12h14c6-6 12-10 18-12 6 8 6 18 6 26 6 24 0 56-38 56-24 0-34-10-34-24Z" class="cat" />
-            <path d="M-88-32q8 7 15 0M-56-32q8 7 15 0" class="ink-line" />
-        </g>
-        <g id="cat-sit">
-          <g class="breathe">
-            <path d="M34-8c50 4 58 60 34 104" class="cat line tail" />
-            <path d="M-48 0c-14-72 12-124 48-124S62-72 48 0Z" class="cat" />
-            <path d="M8-122c36 8 52 62 42 116-28-16-46-70-42-116Z" class="patch" />
-            <path d="M-40-172c-2-28 2-40 8-44 10 4 20 14 26 24h14c6-10 16-20 26-24 6 4 10 16 6 44 8 40-16 54-40 54s-48-14-40-54Z" class="cat" />
-            <path d="M40-172c4-28 0-40-6-44-10 4-20 14-26 24 0 26 12 44 34 44Z" class="patch" />
-            <g class="blink"><ellipse cx="-17" cy="-160" rx="10" ry="11" fill="#ffc845" /><ellipse cx="19" cy="-160" rx="10" ry="11" fill="#ffc845" />
-              <g class="pupils small"><ellipse cx="-17" cy="-160" rx="3.4" ry="8" class="ink" /><ellipse cx="19" cy="-160" rx="3.4" ry="8" class="ink" /></g></g>
-            <path d="M-4-146h10l-5 6Z" fill="#e87c8a" /><path d="M-30-142l-32-5M-30-136l-30 5M32-142l32-5M32-136l30 5" class="whisker" />
-          </g>
-        </g>
-        <g id="dog-sit">
-            <g class="breathe">
-              <path d="M64-26c54 0 62-40 48-74" class="fur line wag" />
-              <path d="M-78 0c-18-96 20-176 78-176S96-96 78 0Z" class="fur" />
-              <path d="M28-170c44 26 64 96 50 170H46C62-60 52-122 28-170Z" class="fur-dark" />
-              <path d="M-34-6c-12-76 4-140 34-140S46-82 34-6Z" class="white" />
-              <rect x="-47" y="-74" width="36" height="74" rx="17" class="fur" /><rect x="11" y="-74" width="36" height="74" rx="17" class="fur" />
-              <ellipse cx="-29" cy="-9" rx="23" ry="11" class="white" /><ellipse cx="29" cy="-9" rx="23" ry="11" class="white" />
-              <g class="head">
-                <path d="M-48-164q48 30 96 0" class="collar" /><circle cy="-140" r="11" fill="#ffe08f" />
-                <ellipse cy="-222" rx="76" ry="68" class="fur" />
-                <path d="M-13-289c4 40-28 56-34 90-2 30 20 44 47 44s49-14 47-44c-6-34-38-50-34-90q-13-3-26 0Z" class="white" />
-                <path d="M-58-268c-48-8-66 46-44 100 26 6 48-26 52-60Z" class="fur-dark ear" /><path d="M58-268c48-8 66 46 44 100-26 6-48-26-52-60Z" class="fur-dark ear" />
-                <g class="blink"><g class="pupils"><circle cx="-34" cy="-228" r="10" class="ink" /><circle cx="34" cy="-228" r="10" class="ink" /><circle cx="-31" cy="-232" r="3" fill="#fff" /><circle cx="37" cy="-232" r="3" fill="#fff" /></g></g>
-                <path d="M-14-204q14-9 28 0-4 14-14 14t-14-14Z" class="ink" />
-                <path d="M0-190v10M-22-184q10 14 22 4 12 10 22-4" class="ink-line" />
-              </g>
-            </g>
-        </g>
-      </defs>
-
-      <rect x="-2000" y="690" width="3600" height="130" class="floor" />
-      <path d="M-2000 690h3600" class="skirting" />
-
-      <g clip-path="url(#pane)">
-        <rect x="760" y="110" width="540" height="460" fill="url(#sky)" />
-        <g [style.opacity]="moon() > 0 ? 1 : 0" class="stars" fill="#fff">
-          <circle cx="830" cy="250" r="2.5" /><circle cx="905" cy="185" r="2" /><circle cx="990" cy="230" r="3" /><circle cx="1090" cy="165" r="2" /><circle cx="1150" cy="270" r="2.5" /><circle cx="1240" cy="250" r="2" /><circle cx="870" cy="330" r="2" />
-        </g>
-        <circle [attr.cx]="790 + sun() * 470" [attr.cy]="420 - 250 * arc(sun())" r="38" fill="#ffd65c" />
-        <g [attr.transform]="'translate(' + (800 + moon() * 330) + ' ' + (430 - 330 * moon()) + ')'">
-          <path d="M14-34a36 36 0 1 0 22 52A30 30 0 0 1 14-34Z" fill="#fff3cf" />
-        </g>
-        <rect x="760" y="415" width="540" height="160" class="sea" />
-        <path d="M780 440h70M900 456h110M820 480h50" class="wave" />
-        <path d="M930 575c60-110 150-150 240-172 60-14 100-10 140-4v180Z" class="hill far" />
-        <g class="village">
-          <path d="M1100 470v-52h54v52ZM1160 470v-74h48v74ZM1214 470v-46h60v46Z" />
-          <path d="M1160 396a24 22 0 0 1 48 0Z" />
-          <path d="M1120 470v-24a8 8 0 0 1 16 0v24ZM1176 440v-16a8 8 0 0 1 16 0v16ZM1236 470v-24a8 8 0 0 1 16 0v24Z" class="door" />
-        </g>
-        <path d="M760 520c140-34 330-50 540-60v120H760Z" class="hill" />
-        <path d="M760 548c160-26 340-44 540-52" class="path" />
-        @if (moment().dog === 'walk') {
-          <g [attr.transform]="'translate(' + (790 + walk() * 430) + ' ' + (546 - walk() * 44) + ')'">
-            <g class="stroll">
-              <circle cy="-62" r="9" fill="#5b3326" /><path d="M-9-52h18l5 32h-28Z" fill="#ffc845" /><path d="M-5-20V0M5-20V0" stroke="#1b1440" stroke-width="6" stroke-linecap="round" />
-              <path d="M10-40Q34-34 48-20" fill="none" stroke="#1b1440" stroke-width="2" />
-              <path d="M40-20h28v10H40Z" class="fur" /><circle cx="72" cy="-24" r="8" class="fur" /><path d="M44-12V0M64-12V0M40-19l-9-9" stroke="#e79a5d" stroke-width="5" stroke-linecap="round" />
-            </g>
-          </g>
-        }
-      </g>
-
-      <path d="M760 570V380a270 270 0 0 1 540 0v190Z" class="frame" />
-      <path d="M1030 110v460M760 380h540" class="mullion" />
-      <path d="M790 592 1270 592 1130 820H470Z" class="beam" />
-      <rect x="725" y="566" width="610" height="24" rx="6" class="sill" />
-      <rect x="740" y="590" width="580" height="9" class="sill-shade" />
-
-      <!-- Chat -->
-      <g transform="translate(1190 568)">
-        @if (moment().cat === 'sit') {
-          <use href="#cat-sit" />
-        } @else {
-          <g class="breathe">
-            <use href="#cat-sleep" />
-          </g>
-        }
-      </g>
-
-      <!-- Lampe -->
-      <g transform="translate(-60 0)" class="lamp">
-      <circle cx="700" cy="400" r="230" fill="url(#glow)" class="lamp-glow" />
-      <path d="M700 420v320" class="lamp-pole" /><path d="M660 748h80l-8-14h-64Z" class="lamp-base" />
-      <path d="M664 340h72l24 86H640Z" class="lamp-shade" />
-      </g>
-
-      <!-- Tapis, gamelle, chien -->
-      <ellipse cx="1010" cy="762" rx="300" ry="40" class="rug" /><ellipse cx="1010" cy="758" rx="250" ry="29" class="rug-in" />
-      <g transform="translate(1215 768)">
-        @if (moment().dog === 'eat') { <path d="M-38-32c10-22 66-22 76 0Z" fill="#9a5a34" /> }
-        <path d="M-58-32H58C56-10 44 0 28 0h-56C-44 0-56-10-58-32Z" fill="#ffc845" /><rect x="-64" y="-38" width="128" height="12" rx="6" fill="#ffe08f" />
-      </g>
-      @switch (moment().dog) {
-        @case ('walk') { }
-        @case ('sleep') { <g transform="translate(1000 768)"><use href="#dog-sleep" class="breathe" /><g class="zzz"><text x="-190" y="-90">z</text><text x="-168" y="-122">z</text></g></g> }
-        @default {
-          <g [attr.transform]="'translate(' + (moment().dog === 'eat' ? 1015 : 960) + ' 770)'">
-            <use href="#dog-sit" />
-            @if (moment().dog === 'play') { <path d="M-11-181h22v14a11 12 0 0 1-22 0Z" fill="#e87c8a" /> }
-          </g>
-          @if (moment().dog === 'play') { <g transform="translate(800 768)"><circle cy="-24" r="24" fill="#e84f6a" class="ball" /></g> }
-        }
-      }
-    </svg>
+  <div class="scene" role="img" [attr.aria-label]="moment().scene">
+    <img src="photos/matin.jpg" alt="" fetchpriority="high">
+    <img src="photos/soir.jpg" alt="" [style.opacity]="sunset()">
+    <img src="photos/nuit.jpg" alt="" [style.opacity]="night()">
   </div>
 
   <div class="pitch">
@@ -156,7 +26,7 @@
         aria-label="Heure de la journée" [attr.aria-valuetext]="clock(minute()) + ', ' + moment().title">
     </div>
     <div class="ticks">
-      @for (m of moments; track m.from) { <button type="button" [class.on]="m === moment()" (click)="go(m.from)">{{ m.title === 'Vous fermez la porte' ? 'Départ' : m.title }}</button> }
+      @for (m of moments; track m.from) { <button type="button" [class.on]="m === moment()" (click)="go(m.from)">{{ m.title }}</button> }
     </div>
     <small>Journée d'exemple : Milo, Olive et leur gardienne Salma sont inventés.</small>
   </div>

@@ -19,6 +19,7 @@ const EXAMPLES = [
   styleUrl: './doors.css',
 })
 export class Doors {
+  readonly pets = ['chien', 'chat', 'duo', 'lapin'];
   /** undefined : chargement, null : service injoignable. */
   private real = toSignal(
     inject(Announcements).list().pipe(

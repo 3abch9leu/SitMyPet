@@ -3,13 +3,13 @@ import { RouterLink } from '@angular/router';
 import { Doors } from './doors';
 import { Night } from './night';
 import { Street } from './street';
-import { clock, END, lightAt, momentAt, MOMENTS, START } from './day';
+import { clock, END, fade, momentAt, MOMENTS, START } from './day';
 
 @Component({
   selector: 'app-home',
   imports: [RouterLink, Street, Doors, Night],
   templateUrl: './home.html',
-  styleUrls: ['./home.css', './scene.css'],
+  styleUrl: './home.css',
 })
 export class Home {
   readonly start = START;
@@ -20,13 +20,9 @@ export class Home {
   minute = signal(START);
   playing = signal(false);
   moment = computed(() => momentAt(this.minute()));
-  light = computed(() => lightAt(this.minute()));
-  /** Avancement du soleil puis de la lune, de 0 à 1. */
-  sun = computed(() => (this.minute() - 480) / 720);
-  moon = computed(() => (this.minute() - 1170) / 260);
-  walk = computed(() => (this.minute() - 570) / 150);
-
-  arc = (t: number) => 4 * t * (1 - t);
+  sunset = computed(() => fade(this.minute(), 780, 1020));
+  /** Les animaux changent de pose : fondu bref en CSS, jamais arrêté à mi-chemin. */
+  night = computed(() => (this.minute() >= 1200 ? 1 : 0));
 
   private hero = viewChild.required<ElementRef<HTMLElement>>('hero');
   private frame = 0;
@@ -47,12 +43,11 @@ export class Home {
     this.play();
   }
 
-  /** Les animaux suivent le pointeur du regard. */
+  /** La photo glisse légèrement avec le pointeur, pour donner de la profondeur. */
   look(event: PointerEvent) {
-    const box = this.hero().nativeElement.getBoundingClientRect();
-    const style = this.hero().nativeElement.style;
-    style.setProperty('--ex', `${((event.clientX - box.left) / box.width - 0.68) * 12}px`);
-    style.setProperty('--ey', `${((event.clientY - box.top) / box.height - 0.6) * 9}px`);
+    const el = this.hero().nativeElement;
+    el.style.setProperty('--x', `${(0.5 - event.clientX / innerWidth) * 18}px`);
+    el.style.setProperty('--y', `${(0.5 - event.clientY / innerHeight) * 10}px`);
   }
 
   private play() {

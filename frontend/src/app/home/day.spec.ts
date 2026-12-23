@@ -1,17 +1,17 @@
-import { clock, END, lightAt, momentAt, MOMENTS, START } from './day';
+import { clock, END, fade, momentAt, MOMENTS, START } from './day';
 
 describe('journée', () => {
   it('choisit le bon moment aux limites', () => {
     expect(momentAt(START)).toBe(MOMENTS[0]);
-    expect(momentAt(569).dog).toBe('sit');
-    expect(momentAt(570).dog).toBe('walk');
-    expect(momentAt(END)).toBe(MOMENTS[MOMENTS.length - 1]);
+    expect(momentAt(1019)).toBe(MOMENTS[0]);
+    expect(momentAt(1020)).toBe(MOMENTS[1]);
+    expect(momentAt(END)).toBe(MOMENTS[2]);
   });
 
-  it('passe du jour à la nuit', () => {
-    expect(lightAt(START).wall).toBe('rgb(90 63 192)');
-    expect(lightAt(END).wall).toBe('rgb(27 20 64)');
-    expect(lightAt(600).beam).toBeCloseTo(0.26);
+  it('fond les photos entre deux heures', () => {
+    expect(fade(800, 840, 1020)).toBe(0);
+    expect(fade(930, 840, 1020)).toBe(0.5);
+    expect(fade(1100, 840, 1020)).toBe(1);
   });
 
   it("affiche l'heure", () => {

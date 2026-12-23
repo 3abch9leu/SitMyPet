@@ -35,9 +35,9 @@ describe('Home', () => {
   it("change la scène avec l'heure", async () => {
     const { fixture, request, el } = setup();
     request.flush([]);
-    fixture.componentInstance.go(600);
+    fixture.componentInstance.go(1260);
     await fixture.whenStable();
-    expect(el.querySelector('.stroll')).toBeTruthy();
-    expect(el.querySelector('time')?.textContent).toBe('10:00');
+    expect(el.querySelector<HTMLElement>('.scene img:last-child')?.style.opacity).toBe('1');
+    expect(el.querySelector('time')?.textContent).toBe('21:00');
   });
 });

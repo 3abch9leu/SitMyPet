@@ -1,107 +1,30 @@
 <section class="stage" aria-label="Comment ça marche">
-  <svg class="back" viewBox="0 0 2000 900" preserveAspectRatio="xMinYMax slice" aria-hidden="true">
-    <circle cx="1240" cy="190" r="62" fill="#ffd65c" />
-    <g fill="#fff" opacity=".85"><path d="M180 210a44 44 0 0 1 84-14 36 36 0 0 1 56 34H160a28 28 0 0 1 20-20ZM1480 300a44 44 0 0 1 84-14 36 36 0 0 1 56 34h-160a28 28 0 0 1 20-20ZM840 130a34 34 0 0 1 64-10 28 28 0 0 1 44 26H826a22 22 0 0 1 14-16Z" /></g>
-    <rect y="520" width="2000" height="380" fill="#3f86dc" />
-    <path d="M80 566h130M420 600h190M760 560h90M1080 610h160M1500 570h130M1750 612h110" stroke="#fff" stroke-opacity=".5" stroke-width="5" stroke-linecap="round" />
-    <g transform="translate(620 548)"><path d="M-60 0H60L42 26H-42Z" fill="#e84f6a" /><path d="M-4-6v-96l58 96ZM-12-6v-74l-40 74Z" fill="#fff" /></g>
-    <path d="M900 900c120-300 380-420 660-400 220 20 340 120 440 200v200Z" fill="#7fb394" />
-    <path d="M0 900V690c260-70 620-60 980 40s700 60 1020 0v170Z" fill="#5d9b7c" />
-  </svg>
+  @for (photo of photos; track photo) {
+    <div class="photo" [style.--i]="$index" aria-hidden="true"><img [src]="'photos/' + photo + '.jpg'" alt="" loading="lazy"></div>
+  }
 
-  <div class="street">
-    <svg viewBox="0 0 4900 900" aria-hidden="true">
-      <defs>
-        <g id="flowers"><path d="M-70 30c20-60 120-70 150 0 10 60-20 120-60 150-20-50-90-60-90-150Z" fill="#3f8a63" />
-          <g fill="#ff5f8f"><circle cx="-50" cy="14" r="24" /><circle cx="-8" cy="-8" r="30" /><circle cx="44" cy="8" r="27" /><circle cx="70" cy="44" r="20" /><circle cx="-34" cy="60" r="24" /><circle cx="22" cy="62" r="28" /><circle cx="2" cy="116" r="22" /><circle cx="34" cy="132" r="15" /></g>
-          <g fill="#ffa3bf"><circle cx="-16" cy="-14" r="10" /><circle cx="38" cy="2" r="9" /><circle cx="-40" cy="54" r="9" /><circle cx="16" cy="56" r="10" /></g></g>
-        <g id="salma-head">
-      <path d="M-34-352c-30-6-42 22-26 40 14 14 32 6 34-8Z" fill="#33202b" />
-      <circle cx="8" cy="-334" r="37" fill="#cf9068" /><path d="M42-334q12 6 0 12Z" fill="#cf9068" />
-      <path d="M-30-318c-10-46 20-66 48-60 18 4 26 16 26 28-24-2-34 2-42 12-2 16-18 30-32 20Z" fill="#33202b" />
-      <circle cx="29" cy="-335" r="4" fill="#1b1440" /><path d="M22-316q8 6 15 0" fill="none" stroke="#1b1440" stroke-width="3" stroke-linecap="round" />
-        </g>
-        <g id="cypress"><path d="M0 0v-40" stroke="#6b4a34" stroke-width="16" /><path d="M0-340c60 100 72 260 0 312-72-52-60-212 0-312Z" fill="#2f7358" /><path d="M0-340c60 100 72 260 0 312 24-90 26-210 0-312Z" fill="#24594a" /></g>
-        <g id="lantern"><path d="M0 0v-300q0-34 34-34" fill="none" stroke="#1b1440" stroke-width="10" /><path d="M20-326h34l8 52H12Z" fill="#ffe08f" /><path d="M16-334h42v10H16Z" fill="#1b1440" /></g>
-      </defs>
-
-      <rect y="752" width="4900" height="150" fill="#e8c79c" /><rect y="752" width="4900" height="16" fill="#cfa673" />
-      <path d="M0 822h4900M0 872h4900" stroke="#d6b083" stroke-width="5" stroke-dasharray="120 26 70 26" />
-
-      <use href="#cypress" x="860" y="756" /><use href="#cypress" x="930" y="758" /><use href="#lantern" x="1820" y="756" /><use href="#cypress" x="2810" y="756" /><use href="#lantern" x="3790" y="756" /><use href="#cypress" x="4760" y="756" /><use href="#cypress" x="4840" y="760" />
-
-      @for (h of houses; track h.x) {
-        <g [attr.transform]="'translate(' + h.x + ' 0)'">
-          @if (h.dome) { <path [attr.d]="'M430 ' + h.top + 'a110 96 0 0 1 220 0Z'" fill="#e6dcfb" /><path [attr.d]="'M540 ' + (h.top - 96) + 'v-34'" stroke="#e8b04a" stroke-width="8" stroke-linecap="round" /> }
-          @else { <path [attr.d]="'M420 ' + h.top + 'v-60h240v60Z'" fill="#e6dcfb" /><path [attr.d]="'M410 ' + (h.top - 60) + 'h260v-16H410Z'" fill="#fff" /> }
-          <rect [attr.y]="h.top" width="720" [attr.height]="756 - h.top" fill="#fffaf3" />
-          <rect x="640" [attr.y]="h.top" width="80" [attr.height]="756 - h.top" fill="#dccff5" />
-          <rect x="-14" [attr.y]="h.top - 14" width="748" height="26" rx="5" fill="#fff" /><rect y="620" width="640" height="136" fill="#cfe0ff" /><rect x="640" y="620" width="80" height="136" fill="#a9bff0" />
-          @if (h.cat) { <use href="#cat-sleep" transform="translate(180 96) scale(.86)" /> }
-          <path d="M430 756V560a88 88 0 0 1 176 0v196Z" fill="#f2d9a6" />
-          <path d="M448 756V562a70 70 0 0 1 140 0v194Z" [attr.fill]="h.door" />
-          <path d="M518 494v262" stroke="#1b1440" stroke-opacity=".35" stroke-width="5" />
-          <g fill="#1b1440" fill-opacity=".7">@for (y of [570, 610, 650, 690, 730]; track y) { <circle cx="468" [attr.cy]="y" r="5" /><circle cx="498" [attr.cy]="y" r="5" /><circle cx="538" [attr.cy]="y" r="5" /><circle cx="568" [attr.cy]="y" r="5" /> }</g>
-          <use href="#flowers" [attr.x]="650" [attr.y]="h.top + 20" />
-          <path d="M412 756h212v-14H412Z" fill="#fff" />
-        </g>
-      }
-    </svg>
-
-    <h2>{{ role() === 'owner' ? 'Faites garder votre animal en quatre étapes' : 'Devenez gardien en quatre étapes' }}</h2>
-    <ol>
-      @for (s of steps(); track $index) {
-        <li [style.left.%]="(houses[$index].x + 44) / 49" [style.top.%]="(houses[$index].top + 48) / 9" (focusin)="follow($event, $index)">
-          <h3>{{ s.title }}</h3>
-          <p>{{ s.text }}</p>
-          <div class="card">
-            @switch (role() + $index) {
-              @case ('owner0') { <svg viewBox="-125 -300 250 250" aria-hidden="true"><use href="#dog-sit" /></svg><div><b>Milo, 4 ans</b><span class="chips"><i>Câlin</i><i>Deux repas</i><i>Peur de l'orage</i></span></div> }
-              @case ('owner1') { <div class="price"><output for="prix">{{ price() }} DT</output><label for="prix">Essayez : votre prix pour la garde</label><input id="prix" type="range" min="20" max="120" step="5" [value]="price()" (input)="price.set(+$any($event.target).value)"></div> }
-              @case ('owner2') { <svg viewBox="-60 -390 130 130" aria-hidden="true"><use href="#salma-head" /></svg><div><b>Salma</b><em>Profil vérifié</em><q>Il dort où, Milo, d'habitude ?</q></div> }
-              @case ('owner3') { <div class="feed"><q><time>10:00</time> On est sur la colline.</q><q><time>12:00</time> Gamelle vide !</q></div> }
-              @case ('sitter0') { <svg viewBox="-60 -390 130 130" aria-hidden="true"><use href="#salma-head" /></svg><div><b>Salma</b><em>Profil vérifié</em></div> }
-              @case ('sitter1') { <svg viewBox="-125 -300 250 250" aria-hidden="true"><use href="#dog-sit" /></svg><div><b>Garder Milo</b><span class="chips"><i>04/01 au 08/01</i><i>{{ price() }} DT</i></span></div> }
-              @case ('sitter2') { <div class="feed"><q>Bonjour, je suis libre ces jours-là.</q><q class="back-q">Parfait, on s'appelle ?</q></div> }
-              @case ('sitter3') { <div class="price"><output>{{ price() }} DT</output><em>Garde terminée, montant reçu</em></div> }
-            }
-          </div>
-          @if ($last) { <a class="btn dark" routerLink="/inscription">{{ role() === 'owner' ? 'Publier mon annonce' : 'Créer mon profil' }}</a> }
-        </li>
-      }
-    </ol>
-  </div>
-
-  <svg class="walkers" viewBox="-90 -400 540 410" aria-hidden="true">
-    <ellipse cx="0" cy="2" rx="76" ry="9" class="shade" /><ellipse cx="262" cy="2" rx="130" ry="9" class="shade" />
-    <!-- Salma -->
-    <g class="bob">
-      <g transform="translate(-4 -158)"><g class="leg b"><path d="M0 0v138" stroke="#2c226e" stroke-width="34" stroke-linecap="round" /><path d="M-14 142h44q4 16-6 16h-38Z" fill="#fff" /></g></g>
-      <g transform="translate(4 -158)"><g class="leg"><path d="M0 0v138" stroke="#3b2f8a" stroke-width="34" stroke-linecap="round" /><path d="M-14 142h44q4 16-6 16h-38Z" fill="#fff" /></g></g>
-      <rect x="-72" y="-286" width="52" height="96" rx="20" fill="#e84f6a" />
-      <path d="M-40-280C-50-230-52-190-50-140H48c2-60-4-110-14-140-20-20-54-20-74 0Z" fill="#ffc845" /><path d="M10-290c26 30 38 90 38 150H18c4-60 0-110-8-150Z" fill="#eda92a" />
-      <path d="M-4-300h22v24H-4Z" fill="#b9774f" />
-      <use href="#salma-head" />
-      <path d="M2-262 44-214l44 6" fill="none" stroke="#ffd76e" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" /><circle cx="94" cy="-207" r="12" fill="#cf9068" />
-    </g>
-    <path d="M94-207Q200-90 338-122" fill="none" stroke="#e84f6a" stroke-width="6" />
-    <!-- Milo -->
-    <g transform="translate(250 0)">
-      <g transform="translate(-52 -66)"><g class="paw b"><path d="M0 0v52" stroke="#c9743c" stroke-width="25" stroke-linecap="round" /></g></g>
-      <g transform="translate(66 -66)"><g class="paw"><path d="M0 0v52" stroke="#c9743c" stroke-width="25" stroke-linecap="round" /></g></g>
-      <g class="bob small">
-        <path d="M-88-104q-44-14-38-66" fill="none" stroke="#f0a667" stroke-width="20" stroke-linecap="round" class="wag" />
-        <path d="M-98-96c0-42 56-38 118-36 52-10 78 8 74 46-4 36-44 40-94 38-58 4-98-4-98-48Z" fill="#f0a667" /><path d="M-60-54c40 14 100 12 140-8-20 20-60 18-80 16-28 2-46 0-60-8Z" fill="#fff6ea" /><path d="M-70-128c30-10 70-6 76 6 0 26-70 30-76-6Z" fill="#c9743c" />
-        <path d="M70-120 92-160l44 20-30 50Z" fill="#f0a667" />
-        <ellipse cx="116" cy="-162" rx="48" ry="43" fill="#f0a667" /><ellipse cx="150" cy="-148" rx="35" ry="24" fill="#fff6ea" /><ellipse cx="180" cy="-156" rx="11" ry="9" fill="#1b1440" />
-        <path d="M150-136q14 10 26 0" fill="none" stroke="#1b1440" stroke-width="4" stroke-linecap="round" /><path d="M150-131h16v12a8 9 0 0 1-16 0Z" fill="#e87c8a" />
-        <circle cx="130" cy="-174" r="7" fill="#1b1440" /><circle cx="132" cy="-177" r="2" fill="#fff" />
-        <path d="M100-202c-40 0-50 58-26 84 24 0 40-40 40-70 0-8-6-14-14-14Z" fill="#c9743c" /><path d="M78-116q16 18 42 10" fill="none" stroke="#5a3cc4" stroke-width="13" stroke-linecap="round" />
-      </g>
-      <g transform="translate(-70 -66)"><g class="paw"><path d="M0 0v52" stroke="#f0a667" stroke-width="25" stroke-linecap="round" /><path d="M0 48v6" stroke="#fff6ea" stroke-width="26" stroke-linecap="round" /></g></g>
-      <g transform="translate(50 -66)"><g class="paw b"><path d="M0 0v52" stroke="#f0a667" stroke-width="25" stroke-linecap="round" /><path d="M0 48v6" stroke="#fff6ea" stroke-width="26" stroke-linecap="round" /></g></g>
-    </g>
-  </svg>
+  <h2>{{ role() === 'owner' ? 'Faites garder votre animal en quatre étapes' : 'Devenez gardien en quatre étapes' }}</h2>
+  <ol>
+    @for (s of steps(); track $index) {
+      <li [class.on]="current() === $index" (focusin)="follow($event, $index)">
+        <h3>{{ s.title }}</h3>
+        <p>{{ s.text }}</p>
+        <div class="card">
+          @switch (role() + $index) {
+            @case ('owner0') { <img src="photos/milo.jpg" alt=""><div><b>Milo, 4 ans</b><span class="chips"><i>Câlin</i><i>Deux repas</i><i>Peur de l'orage</i></span></div> }
+            @case ('owner1') { <div class="price"><output for="prix">{{ price() }} DT</output><label for="prix">Essayez : votre prix pour la garde</label><input id="prix" type="range" min="20" max="120" step="5" [value]="price()" (input)="price.set(+$any($event.target).value)"></div> }
+            @case ('owner2') { <img src="photos/salma.jpg" alt=""><div><b>Salma</b><em>Profil vérifié</em><q>Il dort où, Milo, d'habitude ?</q></div> }
+            @case ('owner3') { <div class="feed"><q><time>12:00</time> Gamelle vide !</q><q><time>18:30</time> On regarde le coucher du soleil.</q></div> }
+            @case ('sitter0') { <img src="photos/salma.jpg" alt=""><div><b>Salma</b><em>Profil vérifié</em></div> }
+            @case ('sitter1') { <img src="photos/milo.jpg" alt=""><div><b>Garder Milo</b><span class="chips"><i>04/01 au 08/01</i><i>{{ price() }} DT</i></span></div> }
+            @case ('sitter2') { <div class="feed"><q>Bonjour, je suis libre ces jours-là.</q><q class="back-q">Parfait, on s'appelle ?</q></div> }
+            @case ('sitter3') { <div class="price"><output>{{ price() }} DT</output><em>Garde terminée, montant reçu</em></div> }
+          }
+        </div>
+        @if ($last) { <a class="btn dark" routerLink="/inscription">{{ role() === 'owner' ? 'Publier mon annonce' : 'Créer mon profil' }}</a> }
+      </li>
+    }
+  </ol>
 
   <div class="roles" role="group" aria-label="Vous êtes">
     <button type="button" [attr.aria-pressed]="role() === 'owner'" (click)="role.set('owner')">J'ai un animal</button>

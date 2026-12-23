@@ -1,7 +1,10 @@
-.hero { position: relative; overflow: hidden; background: var(--wall); color: #fff; min-height: max(100svh, 720px); display: flex; flex-direction: column; }
+.hero { position: relative; overflow: hidden; background: #1f1733; color: #fff; min-height: max(100svh, 720px); display: flex; flex-direction: column; }
 .room { position: relative; flex: 1; display: flex; }
-.scene { position: absolute; inset: 0; }
-.scene svg { width: 100%; height: 100%; overflow: visible; }
+.scene { position: absolute; inset: 0; overflow: hidden; }
+.scene img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 70%; transform: translate(var(--x, 0), var(--y, 0)) scale(1.03); transition: transform .5s ease-out; }
+.scene img:last-child { transition: transform .5s ease-out, opacity .7s; }
+/* Voile à gauche : le titre reste lisible sur la photo. */
+.scene::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #150f28cc, #150f2855 38%, transparent 58%), linear-gradient(#150f2899, transparent 22%); }
 .pitch { position: relative; width: min(37vw, 640px); margin: auto 0 auto var(--gutter); padding: 120px 0 30px; }
 h1 { font-size: clamp(42px, 5vw, 84px); }
 .pitch p { font-size: 20px; margin: 22px 0 28px; max-width: 34ch; }
@@ -19,6 +22,8 @@ input::-webkit-slider-thumb { appearance: none; width: 34px; height: 34px; borde
 input::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 9px solid var(--sun); }
 .ticks { display: flex; justify-content: space-between; margin-left: 62px; }
 .ticks button { background: none; border: 0; padding: 0 4px; min-height: 44px; font-size: 15px; color: #cfc3f7; }
+/* 17:00 se trouve à 64 % de la journée. */
+.ticks button:nth-child(2) { position: relative; left: 13%; }
 .ticks .on { color: #fff; font-weight: 700; text-decoration: underline 3px var(--sun); text-underline-offset: 7px; }
 .day small { grid-column: 1 / -1; font-size: 13px; color: #b5a7e6; }
 
@@ -26,10 +31,10 @@ input::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; backgro
 @media (max-width: 1179px) {
   .hero { min-height: 0; }
   .room { flex-direction: column; }
-  .lamp { display: none; }
   .pitch { width: auto; max-width: 620px; margin: 0 var(--gutter); padding: 150px 0 10px; }
-  .scene { position: relative; inset: auto; order: 1; aspect-ratio: 760 / 740; max-height: 74svh; width: 100%; }
-  .scene svg { position: absolute; right: 0; bottom: 0; width: 189.5%; height: auto; }
+  .scene { position: relative; inset: auto; order: 1; aspect-ratio: 1 / .92; max-height: 70svh; width: 100%; }
+  .scene img { object-position: 100% 60%; }
+  .scene::after { background: linear-gradient(#1f1733, transparent 18%); }
   .day { grid-template-columns: 1fr; }
   .note { grid-row: auto; }
 }

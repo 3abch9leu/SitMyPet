@@ -1,23 +1,18 @@
-:host { display: block; height: 480svh; --p: 0; }
-.stage { position: sticky; top: 0; height: 100svh; min-height: 560px; overflow: clip; background: linear-gradient(color-mix(in oklch, #6fb1ff, #ffb48a calc(var(--p) * 85%)), color-mix(in oklab, #e4f3ff, #ffdcb0 calc(var(--p) * 100%)) 60%); }
-.back { position: absolute; left: 0; bottom: 0; width: 145vw; height: 100%; transform: translateX(calc(var(--p) * -40vw)); }
-.street { position: absolute; left: 0; bottom: 0; height: 100%; aspect-ratio: 4900 / 900; transform: translateX(calc(var(--p) * (100vw - 100%))); will-change: transform; }
-.street > svg { display: block; width: 100%; height: 100%; overflow: visible; }
-h2 { position: absolute; left: max(5vw, 20px); top: 17%; width: min(800px, 88vw); font-size: clamp(40px, 8.4svh, 78px); }
+:host { display: block; height: 460svh; --p: 0; }
+.stage { position: sticky; top: 0; height: 100svh; min-height: 560px; overflow: clip; background: #f4efe9; }
+.photo { position: absolute; inset: 0; overflow: hidden; --k: clamp(0, (var(--p) - var(--i) + .16) / .32, 1); clip-path: inset(0 0 0 calc((1 - var(--k)) * 100%)); }
+.photo:first-child { clip-path: none; }
+/* Lent travelling pendant que l'étape est à l'écran. */
+.photo img { width: 100%; height: 100%; object-fit: cover; object-position: 70% 60%; transform: scale(1.08) translateX(calc((var(--p) - var(--i) - .5) * -2.4%)); }
+.photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #fffaf3e6, #fffaf399 34%, #fffaf300 56%); }
+h2 { position: absolute; left: var(--gutter); top: 34px; font-size: clamp(22px, 2.3vw, 32px); max-width: 24ch; }
 ol { list-style: none; margin: 0; padding: 0; }
-li { position: absolute; width: min(56svh, 82vw); }
-h3 { font-size: clamp(32px, 6.4svh, 58px); }
-li p { font-size: clamp(17px, 2.5svh, 23px); margin-top: 14px; max-width: 25ch; line-height: 1.4; }
-.walkers { position: absolute; left: 4vw; bottom: 3.4%; height: 45%; overflow: visible; }
-.shade { fill: #1b1440; opacity: .18; }
-/* Les pas sont liés au défilement : on s'arrête, ils s'arrêtent. */
-.leg { transform: rotate(calc(sin(var(--p) * 110) * 24deg)); } .leg.b { transform: rotate(calc(sin(var(--p) * 110) * -24deg)); }
-.paw { transform: rotate(calc(sin(var(--p) * 170) * 27deg)); } .paw.b { transform: rotate(calc(sin(var(--p) * 170) * -27deg)); }
-.bob { transform: translateY(calc(cos(var(--p) * 220) * 4px)); } .bob.small { transform: translateY(calc(cos(var(--p) * 340) * 3px)); }
-.wag { transform-box: fill-box; transform-origin: 100% 100%; animation: wag .45s ease-in-out infinite alternate; }
-@keyframes wag { from { transform: rotate(-12deg); } to { transform: rotate(14deg); } }
+li { position: absolute; left: var(--gutter); top: 54%; width: min(520px, 42vw); transform: translateY(-46%); opacity: 0; pointer-events: none; transition: opacity .3s, transform .5s cubic-bezier(.2, .9, .3, 1); }
+li.on { opacity: 1; pointer-events: auto; transform: translateY(-50%); transition-delay: .1s; }
+h3 { font-size: clamp(38px, 9svh, 82px); }
+li p { font-size: clamp(18px, 2.6svh, 24px); margin-top: 16px; max-width: 26ch; line-height: 1.4; }
 .card { display: flex; align-items: center; gap: 16px; width: min(43svh, 78vw); margin-top: 2.6svh; padding: 14px 18px; border-radius: 16px; background: #fff; box-shadow: 0 6px 0 #dccff5; }
-.card > svg { flex: none; width: clamp(68px, 11svh, 108px); aspect-ratio: 1; border-radius: 50%; background: var(--sun); }
+.card > img { flex: none; width: clamp(68px, 11svh, 108px); aspect-ratio: 1; border-radius: 50%; object-fit: cover; }
 .card b { display: block; font: 400 24px/1.2 var(--display); }
 .card em { display: block; font-style: normal; font-weight: 700; font-size: 16px; color: #1d6b55; }
 .card q { display: block; quotes: none; margin-top: 8px; padding: 9px 14px; border-radius: 4px 16px 16px; background: var(--lavender); font-size: 16px; line-height: 1.35; }
@@ -34,20 +29,22 @@ li .btn { margin-top: 24px; }
 .roles button, nav button { border: 0; background: none; min-height: 46px; padding: 0 20px; border-radius: 99px; font-weight: 700; white-space: nowrap; }
 .roles [aria-pressed=true] { background: var(--night); color: #fff; } nav [aria-current] { background: var(--sun); }
 @media (max-width: 760px) {
-  h2 { top: 13%; font-size: clamp(34px, 11vw, 46px); } h3 { font-size: clamp(28px, 4.4svh, 38px); } li p { font-size: 17px; margin-top: 8px; }
-  .card { margin-top: 14px; padding: 10px 14px; } output { font-size: 38px; } li .btn { margin-top: 16px; }
-  .walkers { height: 27svh; bottom: 84px; left: 0; }
+  .photo { top: 48svh; } .photo::after { background: linear-gradient(#f4efe9, #f4efe900 16%); }
+  .photo img { object-position: 76% 70%; }
+  h2 { top: 82px; font-size: 20px; max-width: none; right: var(--gutter); }
+  li { top: 138px; width: auto; right: var(--gutter); transform: translateY(14px); } li.on { transform: none; }
+  h3 { font-size: clamp(28px, 4.8svh, 40px); } li p { font-size: 17px; margin-top: 8px; max-width: 34ch; }
+  .card { margin-top: 14px; padding: 10px 14px; width: 100%; } output { font-size: 38px; } li .btn { margin-top: 14px; }
   .roles, nav { right: 50%; transform: translateX(50%); } .roles { top: 12px; } nav { bottom: 14px; }
   nav button { padding: 0 13px; font-size: 16px; }
 }
-/* Mouvement réduit : la rue ne défile plus, les étapes se lisent en liste. */
+/* Mouvement réduit : les étapes se lisent en liste, sur une seule photo. */
 @media (prefers-reduced-motion: reduce) {
   :host { height: auto; }
-  .stage { position: relative; height: auto; padding: 90px max(5vw, 20px) 46svh; background: #cfe6ff; }
-  .back { transform: none; } .street { position: relative; height: auto; aspect-ratio: auto; transform: none; } .street > svg { display: none; }
-  h2, li { position: static; width: auto; }
+  .stage { position: relative; height: auto; padding: 90px var(--gutter) 60svh; }
+  .photo { inset: auto 0 0; top: auto; height: 56svh; display: none; } .photo:first-child { display: block; } .photo img { transform: none; } .photo::after { display: none; }
+  h2, li, li.on { position: static; width: auto; opacity: 1; transform: none; pointer-events: auto; } h2 { font-size: clamp(34px, 5vw, 60px); max-width: 20ch; }
   ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 24px; margin-top: 40px; }
-  li { background: #fffaf3; padding: 24px; border-radius: 14px; } h3 { font-size: 28px; }
-  .walkers { height: 38svh; width: auto; }
+  li { background: #fff; padding: 24px; border-radius: 14px; } h3 { font-size: 28px; }
   .card { width: auto; box-shadow: none; padding: 0; background: none; } nav { display: none; }
 }
