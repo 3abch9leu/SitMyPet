@@ -1,6 +1,6 @@
 # SitMyPet
 
-Prérequis : JDK 17 et Maven.
+Prérequis : JDK 17, Maven et Node.js.
 
 ## Lancer
 Une fois : `mvn package`. Puis un terminal par commande, depuis la racine :
@@ -15,6 +15,14 @@ Une fois : `mvn package`. Puis un terminal par commande, depuis la racine :
 
 Un service qui vient de démarrer peut répondre 503 via la passerelle pendant environ une minute.
 Sans le profil `h2`, le service utilise MySQL avec les variables `DB_USER` et `DB_PASSWORD`.
+
+## Site (Angular)
+Une fois : `npm install` dans `frontend`. Puis `npm start` : http://localhost:4200
+
+- Couleurs, boutons et titres partagés : `frontend/src/styles.css`. Les réutiliser dans chaque écran.
+- Chacun remplace sa page provisoire (`pending(...)`) dans `frontend/src/app/app.routes.ts`.
+- Les appels passent toujours par `API_URL`, donc par la passerelle.
+- Tests : `npm test -- --watch=false`
 
 ## Créer son service
 1. Copier `service-template` sous le nom du service (ex. `animal-service`), sans le dossier `target`.

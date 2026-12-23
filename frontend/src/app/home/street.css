@@ -1,0 +1,53 @@
+:host { display: block; height: 480svh; --p: 0; }
+.stage { position: sticky; top: 0; height: 100svh; min-height: 560px; overflow: clip; background: linear-gradient(color-mix(in oklch, #6fb1ff, #ffb48a calc(var(--p) * 85%)), color-mix(in oklab, #e4f3ff, #ffdcb0 calc(var(--p) * 100%)) 60%); }
+.back { position: absolute; left: 0; bottom: 0; width: 145vw; height: 100%; transform: translateX(calc(var(--p) * -40vw)); }
+.street { position: absolute; left: 0; bottom: 0; height: 100%; aspect-ratio: 4900 / 900; transform: translateX(calc(var(--p) * (100vw - 100%))); will-change: transform; }
+.street > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+h2 { position: absolute; left: max(5vw, 20px); top: 17%; width: min(800px, 88vw); font-size: clamp(40px, 8.4svh, 78px); }
+ol { list-style: none; margin: 0; padding: 0; }
+li { position: absolute; width: min(56svh, 82vw); }
+h3 { font-size: clamp(32px, 6.4svh, 58px); }
+li p { font-size: clamp(17px, 2.5svh, 23px); margin-top: 14px; max-width: 25ch; line-height: 1.4; }
+.walkers { position: absolute; left: 4vw; bottom: 3.4%; height: 45%; overflow: visible; }
+.shade { fill: #1b1440; opacity: .18; }
+/* Les pas sont liés au défilement : on s'arrête, ils s'arrêtent. */
+.leg { transform: rotate(calc(sin(var(--p) * 110) * 24deg)); } .leg.b { transform: rotate(calc(sin(var(--p) * 110) * -24deg)); }
+.paw { transform: rotate(calc(sin(var(--p) * 170) * 27deg)); } .paw.b { transform: rotate(calc(sin(var(--p) * 170) * -27deg)); }
+.bob { transform: translateY(calc(cos(var(--p) * 220) * 4px)); } .bob.small { transform: translateY(calc(cos(var(--p) * 340) * 3px)); }
+.wag { transform-box: fill-box; transform-origin: 100% 100%; animation: wag .45s ease-in-out infinite alternate; }
+@keyframes wag { from { transform: rotate(-12deg); } to { transform: rotate(14deg); } }
+.card { display: flex; align-items: center; gap: 16px; width: min(43svh, 78vw); margin-top: 2.6svh; padding: 14px 18px; border-radius: 16px; background: #fff; box-shadow: 0 6px 0 #dccff5; }
+.card > svg { flex: none; width: clamp(68px, 11svh, 108px); aspect-ratio: 1; border-radius: 50%; background: var(--sun); }
+.card b { display: block; font: 400 24px/1.2 var(--display); }
+.card em { display: block; font-style: normal; font-weight: 700; font-size: 16px; color: #1d6b55; }
+.card q { display: block; quotes: none; margin-top: 8px; padding: 9px 14px; border-radius: 4px 16px 16px; background: var(--lavender); font-size: 16px; line-height: 1.35; }
+.card q.back-q { background: var(--violet); color: #fff; border-radius: 16px 4px 16px 16px; margin-left: 28px; }
+.card time { font-weight: 800; color: var(--violet); }
+.feed, .price { flex: 1; } .feed q:first-child { margin-top: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; } .chips i { font-style: normal; font-size: 15px; font-weight: 600; padding: 2px 11px; border-radius: 99px; background: var(--lavender); }
+output { display: block; font: 400 clamp(40px, 7.4svh, 66px)/1 var(--display); color: var(--violet); }
+label { display: block; font-size: 16px; margin-top: 6px; }
+input { width: 100%; height: 44px; accent-color: var(--violet); cursor: grab; }
+li .btn { margin-top: 24px; }
+.roles, nav { position: absolute; right: max(5vw, 20px); display: flex; padding: 5px; border-radius: 99px; background: #fff; box-shadow: 0 5px 0 #1b144022; }
+.roles { top: 22px; } nav { bottom: 24px; }
+.roles button, nav button { border: 0; background: none; min-height: 46px; padding: 0 20px; border-radius: 99px; font-weight: 700; white-space: nowrap; }
+.roles [aria-pressed=true] { background: var(--night); color: #fff; } nav [aria-current] { background: var(--sun); }
+@media (max-width: 760px) {
+  h2 { top: 13%; font-size: clamp(34px, 11vw, 46px); } h3 { font-size: clamp(28px, 4.4svh, 38px); } li p { font-size: 17px; margin-top: 8px; }
+  .card { margin-top: 14px; padding: 10px 14px; } output { font-size: 38px; } li .btn { margin-top: 16px; }
+  .walkers { height: 27svh; bottom: 84px; left: 0; }
+  .roles, nav { right: 50%; transform: translateX(50%); } .roles { top: 12px; } nav { bottom: 14px; }
+  nav button { padding: 0 13px; font-size: 16px; }
+}
+/* Mouvement réduit : la rue ne défile plus, les étapes se lisent en liste. */
+@media (prefers-reduced-motion: reduce) {
+  :host { height: auto; }
+  .stage { position: relative; height: auto; padding: 90px max(5vw, 20px) 46svh; background: #cfe6ff; }
+  .back { transform: none; } .street { position: relative; height: auto; aspect-ratio: auto; transform: none; } .street > svg { display: none; }
+  h2, li { position: static; width: auto; }
+  ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 24px; margin-top: 40px; }
+  li { background: #fffaf3; padding: 24px; border-radius: 14px; } h3 { font-size: 28px; }
+  .walkers { height: 38svh; width: auto; }
+  .card { width: auto; box-shadow: none; padding: 0; background: none; } nav { display: none; }
+}

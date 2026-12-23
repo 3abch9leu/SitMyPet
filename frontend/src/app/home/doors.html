@@ -1,0 +1,27 @@
+<section>
+  <div class="top">
+    <h2>Ils cherchent un gardien</h2>
+    <p>Poussez une porte, choisissez vos dates, proposez-vous.@if (isExample()) { <span role="status">Ces annonces sont des exemples : les vraies s'afficheront dès que le service répondra.</span> }</p>
+  </div>
+  <ul>
+    @for (a of doors(); track a.id) {
+      <li>
+        <a routerLink="/annonces">
+          <span class="arch" aria-hidden="true">
+            <svg viewBox="-150 -400 300 420">
+              @switch ($index % 4) {
+                @case (0) { <use href="#dog-sit" transform="scale(1.15)" /> }
+                @case (1) { <use href="#cat-sit" transform="translate(-14 0) scale(1.5)" /> }
+                @case (2) { <path d="M-150-120h300v18h-300Z" fill="#fff" /><use href="#cat-sleep" transform="translate(12 -120) scale(1.25)" /><use href="#dog-sleep" transform="translate(28 4) scale(.8)" /> }
+                @default { <g transform="scale(1.02)"><path d="M-46-40C-80-120-50-190 0-190S80-120 46-40Z" fill="#8a6f63" /><path d="M-30-40c-16-60 0-110 30-110s46 50 30 110Z" fill="#efe2d6" /><path d="M-38-250c-30-90-20-140 0-140s26 60 18 130ZM38-250c30-90 20-140 0-140s-26 60-18 130Z" fill="#8a6f63" /><path d="M-36-270c-14-50-10-90 0-94 8 10 8 50 6 88ZM36-270c14-50 10-90 0-94-8 10-8 50-6 88Z" fill="#f2b3b8" /><ellipse cy="-222" rx="60" ry="52" fill="#8a6f63" /><ellipse cy="-204" rx="30" ry="24" fill="#efe2d6" /><circle cx="-28" cy="-230" r="8" fill="#1b1440" /><circle cx="28" cy="-230" r="8" fill="#1b1440" /><path d="M-8-216H8L0-207Z" fill="#e87c8a" /><ellipse cx="-34" cy="-14" rx="40" ry="17" fill="#8a6f63" /><ellipse cx="34" cy="-14" rx="40" ry="17" fill="#8a6f63" /><ellipse cy="-42" rx="58" ry="32" fill="#8a6f63" /></g> }
+              }
+            </svg>
+            <i class="l"></i><i class="r"></i>
+          </span>
+          <span class="plate"><b>{{ a.dateDebut | date: 'dd/MM' }} au {{ a.dateFin | date: 'dd/MM' }}</b><strong>{{ a.prix }} DT</strong></span>
+        </a>
+      </li>
+    } @empty { <li class="none">{{ doors() ? 'Aucune annonce pour l’instant. La première porte sera peut-être la vôtre.' : 'On frappe aux portes…' }}</li> }
+  </ul>
+  <a class="btn dark all" routerLink="/annonces">Voir toutes les annonces</a>
+</section>

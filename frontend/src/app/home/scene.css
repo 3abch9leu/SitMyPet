@@ -1,0 +1,40 @@
+.scene svg { display: block; }
+.s-top { stop-color: var(--top); } .s-low { stop-color: var(--low); }
+.floor { fill: color-mix(in srgb, var(--wall) 62%, #120c30); }
+.skirting { stroke: color-mix(in srgb, var(--wall) 80%, #fff); stroke-width: 5; }
+.sea { fill: var(--sea); }
+.wave { stroke: #fff; stroke-opacity: .45; stroke-width: 3; stroke-linecap: round; }
+.hill { fill: color-mix(in srgb, var(--sea) 45%, #5a8f4e); } .hill.far { fill: color-mix(in srgb, var(--sea) 62%, #86ab72); }
+.path { fill: none; stroke: color-mix(in srgb, var(--low) 60%, #f3dcb4); stroke-width: 12; }
+.village { fill: color-mix(in srgb, var(--low) 35%, #fff); } .door { fill: #2f6bd0; }
+.frame { fill: none; stroke: #efe8ff; stroke-width: 18; }
+.mullion { stroke: #efe8ff; stroke-width: 9; }
+.sill { fill: #fff; } .sill-shade { fill: #120c30; opacity: .28; }
+.beam { fill: #ffe9b0; opacity: var(--beam); }
+.lamp-glow { opacity: var(--lamp); }
+.lamp-pole { stroke: #120c30; stroke-width: 8; } .lamp-base { fill: #120c30; }
+.lamp-shade { fill: color-mix(in srgb, #ffe08f calc(var(--lamp) * 100%), #cbbcf5); }
+.rug { fill: #e84f6a; } .rug-in { fill: #ff8a7a; }
+.fur { fill: #f0a667; } .fur-dark { fill: #c9743c; } .white { fill: #fff6ea; } .ink { fill: #1b1440; }
+.line { fill: none; stroke-width: 24; stroke-linecap: round; } .fur.line { stroke: #f0a667; }
+.ink-line { fill: none; stroke: #1b1440; stroke-width: 4; stroke-linecap: round; }
+.collar { fill: none; stroke: #5a3cc4; stroke-width: 15; stroke-linecap: round; }
+.cat { fill: #fbf6ff; } .cat.line { stroke: #fbf6ff; stroke-width: 19; } .patch { fill: #e79a5d; }
+.whisker { stroke: #1b1440; stroke-width: 1.6; opacity: .5; }
+.pupils { transform: translate(var(--ex, 0), var(--ey, 0)); } .pupils.small { transform: translate(calc(var(--ex, 0px) * .7), calc(var(--ey, 0px) * .4)); }
+.zzz { font: 34px var(--display); fill: #fff; }
+
+.breathe, .wag, .tail, .blink, .ball, .stroll, .zzz { transform-box: fill-box; }
+.breathe { transform-origin: 50% 100%; animation: breathe 3.6s ease-in-out infinite; }
+.wag { transform-origin: 0 100%; animation: wag .5s ease-in-out infinite alternate; }
+.tail { transform-origin: 0 0; animation: wag 2.6s ease-in-out infinite alternate; }
+.blink { transform-origin: 50% 50%; animation: blink 5s infinite; }
+.ball { animation: bounce .62s cubic-bezier(.3, 0, .6, 1) infinite alternate; }
+.stroll { animation: step .34s ease-in-out infinite alternate; }
+.zzz { animation: float 3.6s ease-in-out infinite; }
+@keyframes breathe { 50% { transform: scale(1.012, .982); } }
+@keyframes wag { from { transform: rotate(-9deg); } to { transform: rotate(13deg); } }
+@keyframes blink { 0%, 95%, 100% { transform: none; } 97.5% { transform: scaleY(.08); } }
+@keyframes bounce { from { transform: translateY(-150px); } }
+@keyframes step { to { transform: translateY(-3px) rotate(1.5deg); } }
+@keyframes float { from { opacity: 0; transform: translateY(10px); } 50% { opacity: 1; } to { opacity: 0; transform: translateY(-16px); } }

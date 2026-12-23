@@ -1,0 +1,30 @@
+<section>
+  <svg class="moon" viewBox="0 0 100 100" aria-hidden="true"><path d="M60 8a44 44 0 1 0 32 62A38 38 0 0 1 60 8Z" fill="#fff3cf" /></svg>
+  <div class="text">
+    <h2>Quatre raisons de partir l'esprit léger</h2>
+    <p>Budget serré, gardien inconnu, aucune nouvelle : SitMyPet est né de ces inquiétudes. Allumez une fenêtre.</p>
+  </div>
+  <div class="house">
+    <div class="dome"></div>
+    <div class="wall">
+      @for (p of promises; track p.name) {
+        <button type="button" [attr.aria-pressed]="lit() === $index" (click)="lit.set($index)" (pointerenter)="lit.set($index)">
+          <svg viewBox="0 0 200 250" aria-hidden="true">
+            @switch ($index) {
+              @case (0) { <g transform="rotate(-9 100 130)"><path d="M100 0v62" stroke="#e84f6a" stroke-width="7" /><path d="M52 92 100 48l48 44v120H52Z" fill="#fff" /><circle cx="100" cy="82" r="9" fill="#e84f6a" /><text x="100" y="152">40</text><text x="100" y="190" class="s">DT</text></g> }
+              @case (1) { <path d="M30 250c0-70 30-96 70-96s70 26 70 96Z" fill="#e84f6a" /><path d="M86 130h28v36q-14 12-28 0Z" fill="#b9774f" /><path d="M50 116C40 50 70 30 100 30s60 20 50 86c-4 20-20 34-20 34H70s-16-14-20-34Z" fill="#33202b" /><ellipse cx="100" cy="102" rx="37" ry="43" fill="#cf9068" /><path d="M62 92c10-30 40-34 76-6-4-34-22-46-40-46S62 60 62 92Z" fill="#33202b" /><circle cx="86" cy="104" r="4.5" fill="#1b1440" /><circle cx="114" cy="104" r="4.5" fill="#1b1440" /><path d="M88 122q12 11 24 0" fill="none" stroke="#1b1440" stroke-width="4" stroke-linecap="round" /><circle cx="150" cy="206" r="27" fill="#2f8f74" /><path d="m137 206 10 10 17-20" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" /> }
+              @case (2) { <g fill="#eda92a" stroke="#1b1440" stroke-width="5"><ellipse cx="76" cy="226" rx="48" ry="17" /><ellipse cx="76" cy="206" rx="48" ry="17" /><ellipse cx="76" cy="186" rx="48" ry="17" /><ellipse cx="76" cy="166" rx="48" ry="17" fill="#fff3cf" /><ellipse cx="140" cy="228" rx="42" ry="15" /><ellipse cx="140" cy="210" rx="42" ry="15" fill="#fff3cf" /></g><g class="coin"><circle cx="122" cy="96" r="34" fill="#fff3cf" stroke="#1b1440" stroke-width="5" /><text x="122" y="107" class="s">DT</text></g> }
+              @default { <use href="#dog-sit" transform="translate(100 372) scale(.88)" /><path d="M66 34h68a12 12 0 0 1 12 12v30a12 12 0 0 1-12 12h-20l-14 16V88H66a12 12 0 0 1-12-12V46a12 12 0 0 1 12-12Z" fill="#fff" /><path d="M70 53h58M70 69h36" stroke="#5a3cc4" stroke-width="7" stroke-linecap="round" /> }
+            }
+          </svg>
+          <b>{{ p.name }}</b><span>{{ p.text }}</span>
+        </button>
+      }
+    </div>
+  </div>
+  <div class="step">
+    <svg viewBox="-190 -112 370 114" aria-hidden="true"><use href="#dog-sleep" /></svg>
+    <p>Partez tranquille, il l'est déjà.</p>
+    <a class="btn" routerLink="/inscription">Créer mon compte</a>
+  </div>
+</section>
