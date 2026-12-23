@@ -5,7 +5,11 @@ spring:
     name: api-gateway
   config:
     # optional : le service démarre aussi sans config-server.
-    import: optional:configserver:${CONFIG_URL:http://localhost:8888}
+    # .env contient JWT_SECRET ; on cherche dans la racine du dépôt puis dans le dossier parent.
+    import:
+      - optional:configserver:${CONFIG_URL:http://localhost:8888}
+      - optional:file:./.env[.properties]
+      - optional:file:../.env[.properties]
   cloud:
     gateway:
       server:
@@ -16,6 +20,28 @@ spring:
                 allowed-origins: http://localhost:4200
                 allowed-methods: GET,POST,PUT,PATCH,DELETE,OPTIONS
                 allowed-headers: '*'
+          # Une instance arrêtée reste un moment dans Eureka : si elle refuse la connexion, en essayer une autre.
+          # GET seulement, et jamais sur une erreur renvoyée par le service.
+          default-filters:
+            - name: Retry
+              args:
+                retries: 5
+                methods: GET
+                series: ''
+                exceptions: java.net.ConnectException
+          # Documentation de chaque service inscrit dans Eureka : /docs/<service> mène à son /v3/api-docs.
+          discovery:
+            locator:
+              enabled: true
+              lower-case-service-id: true
+              predicates:
+                - name: Path
+                  args:
+                    pattern: "'/docs/' + serviceId"
+              filters:
+                - name: SetPath
+                  args:
+                    template: "'/v3/api-docs'"
           routes:
             - id: user-service
               uri: lb://user-service
@@ -57,6 +83,29 @@ spring:
               uri: lb://service-template
               predicates:
                 - Path=/api/examples/**
+springdoc:
+  swagger-ui:
+    urls:
+      - name: user-service
+        url: /docs/user-service
+      - name: animal-service
+        url: /docs/animal-service
+      - name: article-service
+        url: /docs/article-service
+      - name: announcement-service
+        url: /docs/announcement-service
+      - name: booking-service
+        url: /docs/booking-service
+      - name: payment-service
+        url: /docs/payment-service
+      - name: dashboard-service
+        url: /docs/dashboard-service
+      - name: messaging-service
+        url: /docs/messaging-service
+      - name: notification-service
+        url: /docs/notification-service
+      - name: service-template
+        url: /docs/service-template
 eureka:
   client:
     service-url:

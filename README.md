@@ -3,7 +3,7 @@
 Prérequis : JDK 17, Maven et Node.js.
 
 ## Lancer
-Une fois : `mvn package`. Puis un terminal par commande, depuis la racine :
+Une fois : copier `.env.example` en `.env`, y mettre un `JWT_SECRET` (commande dans le fichier), puis `mvn package`. Puis un terminal par commande, depuis la racine :
 
     java -jar config-server/target/config-server-0.0.1-SNAPSHOT.jar
     java -jar eureka-server/target/eureka-server-0.0.1-SNAPSHOT.jar
@@ -12,8 +12,8 @@ Une fois : `mvn package`. Puis un terminal par commande, depuis la racine :
 
 - Eureka : http://localhost:8761
 - Configuration reçue par un service : http://localhost:8888/animal-service/default
-- Exemple via la passerelle : http://localhost:8085/api/examples
-- Swagger de l'exemple : http://localhost:8099/swagger-ui.html
+- Swagger de tous les services : http://localhost:8085/swagger-ui.html
+- Exemple via la passerelle (jeton obligatoire, voir Sécurité) : http://localhost:8085/api/examples
 
 Un service qui vient de démarrer peut répondre 503 via la passerelle pendant environ une minute.
 Sans le profil `h2`, le service utilise MySQL avec les variables `DB_USER` et `DB_PASSWORD`.
@@ -26,6 +26,20 @@ Sans le profil `h2`, le service utilise MySQL avec les variables `DB_USER` et `D
 - Sans config-server, un service démarre quand même avec son propre `application.yml`. S'il arrive après, redémarrer le service.
 
 Service créé avant config-server : reprendre de `service-template` la dépendance `spring-cloud-starter-config` et le bloc `spring.config.import`.
+
+## Sécurité (JWT)
+La passerelle vérifie le jeton `Authorization: Bearer ...` : 401 sans jeton valide, 403 si le rôle ne suffit pas.
+
+- Sans compte : `/api/auth/**`, et en lecture `/api/announcements/**`, `/api/articles/**`, `/api/animals/{id}`.
+- Admins seulement : `/api/dashboard/**`. Tout le reste : être connecté.
+- **Dans son service** : lire `@RequestHeader("X-User-Id")` et `@RequestHeader("X-User-Role")`, ajoutés par la passerelle après vérification. Chaque service vérifie lui-même qu'un utilisateur ne modifie que ses propres données.
+- **user-service (Amen)** crée le jeton : HS256 avec le même `JWT_SECRET`, `sub` = id, `role` = OWNER, SITTER, ADMIN ou SUPER_ADMIN, et `exp` obligatoire.
+- En attendant, jeton de test d'une heure : `node --env-file=.env scripts/jeton.mjs 1 OWNER`. Le coller dans « Authorize » du Swagger.
+
+Un appel direct au port d'un service ne passe pas par ces contrôles : en déploiement, n'exposer que la passerelle.
+
+## Plusieurs instances
+Lancer une deuxième copie : ajouter `--server.port=8098` à la commande du service. La passerelle répartit en Round Robin, et au hasard pour `service-template` (`RandomLoadBalancing`). Si une copie s'arrête, les lectures passent à l'autre.
 
 ## Site (Angular)
 Une fois : `npm install` dans `frontend`. Puis `npm start` : http://localhost:4200
