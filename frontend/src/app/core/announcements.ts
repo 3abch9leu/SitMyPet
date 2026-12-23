@@ -28,6 +28,9 @@ export interface Announcement extends AnnouncementInput {
   /** Prix affiché : le maximum. */
   prix: number;
   statut: 'OUVERTE' | 'POURVUE' | 'ANNULEE';
+  /** Zone approximative, null si l'adresse n'a pas été trouvée sur la carte. */
+  latitude?: number | null;
+  longitude?: number | null;
 }
 
 const URL = `${API_URL}/announcements`;
@@ -56,20 +59,19 @@ export class Announcements {
 
   /** Annonces ouvertes avec leur animal (null si animal-service ne répond pas). */
   // shortcut: un appel par annonce, à remplacer par une liste d'animaux au-delà de quelques dizaines.
-  withAnimals() {
-    return this.http.get<Announcement[]>(URL).pipe(
-      switchMap((list) =>
-        list.length
-          ? forkJoin(
-              list.map((a) =>
-                this.animals.get(a.animalId).pipe(
-                  catchError(() => of(null)),
-                  map((animal) => ({ ...a, animal })),
-                ),
-              ),
-            )
-          : of([]),
-      ),
+  withAnimals(params: Record<string, string | number>) {
+    return this.http.get<Announcement[]>(URL, { params, observe: 'response' }).pipe(
+      switchMap((response) => {
+        const list = response.body ?? [];
+        const total = Number(response.headers.get('X-Total-Count') ?? list.length);
+        const pets = list.map((a) =>
+          this.animals.get(a.animalId).pipe(
+            catchError(() => of(null)),
+            map((animal) => ({ ...a, animal })),
+          ),
+        );
+        return (pets.length ? forkJoin(pets) : of([])).pipe(map((list) => ({ list, total })));
+      }),
     );
   }
 }

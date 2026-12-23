@@ -1,8 +1,11 @@
 package tn.esprit.sitmypet.announcement;
 
 import jakarta.validation.Valid;
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.sitmypet.announcement.Announcement.Statut;
 
@@ -19,9 +22,16 @@ public class AnnouncementController {
         this.service = service;
     }
 
+    /** Recherche publique. Tous les critères sont facultatifs ; X-Total-Count donne le nombre de résultats. */
     @GetMapping
-    public List<AnnouncementResponse> open() {
-        return service.open();
+    public ResponseEntity<List<AnnouncementResponse>> search(@RequestParam(required = false) String espece,
+            @RequestParam(required = false) String ville, @RequestParam(required = false) LocalDate du,
+            @RequestParam(required = false) LocalDate au, @RequestParam(required = false) BigDecimal prixMax,
+            @RequestParam(defaultValue = "date") String tri, @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "100") int taille) {
+        var result = service.search(espece, ville, du, au, prixMax, tri, page, taille);
+        return ResponseEntity.ok().header("X-Total-Count", String.valueOf(result.getTotalElements()))
+                .body(result.getContent());
     }
 
     /** Mes annonces (toutes pour un administrateur). */

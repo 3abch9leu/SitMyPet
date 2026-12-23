@@ -60,6 +60,8 @@ Supprimer `AnimalClient`, son test et la route d'exemple si son service n'appell
 ## Animaux et annonces (Aziz)
 - `animal-service` (8082) : `/api/animals`, et ses photos en `POST /api/animals/{id}/photos` (champ `photo`).
 - `announcement-service` (8084) : `/api/announcements` (ouvertes, pour tous), `/api/announcements/manage` (les siennes, ou toutes pour un admin). Il vérifie dans `animal-service` que l'animal appartient bien au propriétaire ; s'il ne répond pas, la publication est refusée (503).
+- **Recherche** : `GET /api/announcements?espece=chien&ville=Ariana&du=2027-01-01&au=2027-01-31&prixMax=60&tri=prix&page=0&taille=12` (tout est facultatif ; `tri` : `date`, `prix`, `prix_desc`). La réponse reste une liste ; `X-Total-Count` donne le total.
+- **Carte (API externe)** : à la publication, l'adresse est envoyée à OpenStreetMap (Nominatim), qui rend une position arrondie à environ 1 km. S'il ne répond pas, ou s'il ne trouve qu'un gouvernorat entier, l'annonce est publiée sans carte : écrire un quartier (ex. « El Manar 2, Tunis »). `GEOCODING_URL=` (vide) la désactive.
 - **Pour booking-service (Amen)** : quand un gardien est accepté, appeler `PUT /api/announcements/{id}/filled` en transmettant `X-User-Id` et `X-User-Role`. 409 : l'annonce n'est plus ouverte, ne pas créer la garde.
 - **Dashboard (Ines)** : `GET /api/animals` et `GET /api/announcements/manage` avec un rôle admin renvoient tout.
 

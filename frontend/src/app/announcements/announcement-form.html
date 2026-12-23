@@ -19,7 +19,7 @@
         <label class="field">Au<input type="date" formControlName="dateFin" required [min]="form.value.dateDebut || today"></label>
         <label class="field">Prix minimum en DT<input type="number" formControlName="remunerationMin" required min="0" max="999999" step="0.01"></label>
         <label class="field">Prix maximum en DT<input type="number" formControlName="remunerationMax" required [min]="form.value.remunerationMin ?? 0" max="999999" step="0.01"></label>
-        <label class="field">Quartier et ville (visible par tous)<input formControlName="adresse" required maxlength="255" pattern=".*\S.*"></label>
+        <label class="field">Quartier et ville (visible par tous)<input formControlName="adresse" required maxlength="255" pattern=".*\S.*" placeholder="ex. El Manar 2, Tunis"></label>
         <label class="field">Visites par jour (facultatif)<input type="number" formControlName="visitesParJour" min="1" max="10"></label>
         <label class="field wide">Ce que le gardien doit faire (facultatif)<textarea formControlName="services" rows="4" maxlength="1000"></textarea></label>
         <h2 class="wide">Horaires (facultatif)</h2>

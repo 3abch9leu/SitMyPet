@@ -1,7 +1,11 @@
 package tn.esprit.sitmypet.announcement;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,16 +18,31 @@ public class AnnouncementService {
     private final AnnouncementRepository announcements;
     private final AnimalClient animals;
 
-    AnnouncementService(AnnouncementRepository announcements, AnimalClient animals) {
+    private final Geocoder geocoder;
+
+    AnnouncementService(AnnouncementRepository announcements, AnimalClient animals, Geocoder geocoder) {
         this.announcements = announcements;
         this.animals = animals;
+        this.geocoder = geocoder;
     }
 
-    /** Liste publique : ouvertes et pas encore commencées. */
+    /** Liste publique avec recherche, tri et pages. tri : date (par défaut), prix ou prix_desc. */
     @Transactional(readOnly = true)
-    public List<AnnouncementResponse> open() {
-        return announcements.findByStatutAndDateDebutGreaterThanEqualOrderByDateDebut(Statut.OUVERTE, LocalDate.now())
-                .stream().map(AnnouncementResponse::of).toList();
+    public Page<AnnouncementResponse> search(String espece, String ville, LocalDate du, LocalDate au,
+            BigDecimal prixMax, String tri, int page, int taille) {
+        Sort sort = switch (tri) {
+            case "date" -> Sort.by("dateDebut");
+            case "prix" -> Sort.by("remunerationMax");
+            case "prix_desc" -> Sort.by(Sort.Direction.DESC, "remunerationMax");
+            default -> throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Tri inconnu : " + tri);
+        };
+        var pageable = PageRequest.of(Math.max(page, 0), Math.min(Math.max(taille, 1), 100), sort.and(Sort.by("id")));
+        return announcements.search(LocalDate.now(), blankToNull(espece), blankToNull(ville), du, au, prixMax, pageable)
+                .map(AnnouncementResponse::of);
+    }
+
+    private static String blankToNull(String s) {
+        return s == null || s.isBlank() ? null : s.strip();
     }
 
     /** Ses annonces, ou toutes pour un administrateur, quel que soit le statut. */
@@ -43,10 +62,11 @@ public class AnnouncementService {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Seul un propriétaire peut publier une annonce");
         }
         check(request);
-        checkAnimal(request.animalId(), userId);
         var announcement = new Announcement();
         announcement.ownerId = userId;
+        announcement.espece = checkAnimal(request.animalId(), userId);
         request.copyTo(announcement);
+        locate(announcement);
         return AnnouncementResponse.of(announcements.save(announcement));
     }
 
@@ -56,10 +76,14 @@ public class AnnouncementService {
             throw closed();
         }
         check(request);
-        if (!announcement.animalId.equals(request.animalId())) {
-            checkAnimal(request.animalId(), announcement.ownerId);
+        if (!announcement.animalId.equals(request.animalId()) || announcement.espece == null) {
+            announcement.espece = checkAnimal(request.animalId(), announcement.ownerId);
         }
+        boolean moved = !announcement.adresse.equals(request.adresse()) || announcement.latitude == null;
         request.copyTo(announcement);
+        if (moved) {
+            locate(announcement);
+        }
         return AnnouncementResponse.of(announcement);
     }
 
@@ -80,10 +104,19 @@ public class AnnouncementService {
         }
     }
 
-    private void checkAnimal(Long animalId, Long ownerId) {
-        if (!ownerId.equals(animals.get(animalId).ownerId())) {
+    /** Vérifie le propriétaire de l'animal et rend son espèce. */
+    private String checkAnimal(Long animalId, Long ownerId) {
+        var animal = animals.get(animalId);
+        if (!ownerId.equals(animal.ownerId())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Cet animal ne vous appartient pas");
         }
+        return animal.espece();
+    }
+
+    private void locate(Announcement a) {
+        var position = geocoder.find(a.adresse);
+        a.latitude = position.map(Geocoder.Position::latitude).orElse(null);
+        a.longitude = position.map(Geocoder.Position::longitude).orElse(null);
     }
 
     private Announcement find(Long id) {

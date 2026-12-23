@@ -14,7 +14,7 @@ import org.springframework.web.server.ResponseStatusException;
 @FeignClient(name = "animal-service", fallbackFactory = AnimalClient.Fallback.class)
 interface AnimalClient {
 
-    record Animal(Long id, Long ownerId) {
+    record Animal(Long id, Long ownerId, String espece) {
     }
 
     @GetMapping("/api/animals/{id}")

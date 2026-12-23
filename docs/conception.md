@@ -207,6 +207,9 @@ erDiagram
     bigint animal_id "réf. animal-service"
     enum type_garde
     varchar adresse
+    varchar espece "copie de l animal, pour chercher"
+    double latitude "optionnel, zone d environ 1 km"
+    double longitude "optionnel"
     date date_debut
     date date_fin
     int visites_par_jour "optionnel"

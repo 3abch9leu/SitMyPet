@@ -1,7 +1,7 @@
 <div class="top">
   <h2>{{ heading() }}</h2>
   <p role="status">
-    @if (s.loading()) { Recherche des annonces… } @else { {{ s.pets().length }} {{ s.pets().length > 1 ? 'animaux correspondent' : 'animal correspond' }} à votre recherche. }
+    @if (s.loading()) { Recherche des annonces… } @else { {{ s.count() }} {{ s.count() > 1 ? 'animaux correspondent' : 'animal correspond' }} à votre recherche. }
     @if (s.isExample()) { <small>Ces annonces sont des exemples : les vraies s'afficheront dès que le service répondra.</small> } @else { <small>Une photo d'illustration remplace celle qui manque.</small> }
   </p>
 </div>
@@ -22,3 +22,4 @@
     </li>
   }
 </ul>
+@if (s.hasMore()) { <button class="btn dark" type="button" (click)="s.more()">Voir plus</button> }

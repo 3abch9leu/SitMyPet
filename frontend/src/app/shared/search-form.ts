@@ -8,4 +8,5 @@ export class SearchForm {
   found = output();
   readonly maxPrice = MAX_PRICE;
   readonly choices = [['', 'Tous'], ['chien', 'Chien'], ['chat', 'Chat'], ['lapin', 'Lapin']];
+  readonly sorts = [['date', 'Date'], ['prix', 'Prix croissant'], ['prix_desc', 'Prix décroissant']];
 }

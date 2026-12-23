@@ -37,6 +37,9 @@ spring:
   mvc:
     problemdetails:
       enabled: true
+# API externe pour placer l'adresse sur la carte. Vide : désactivée.
+geocoding:
+  url: ${GEOCODING_URL:https://nominatim.openstreetmap.org/search}
 # Après 5 appels dont au moins la moitié en échec, ne plus appeler le service pendant 10 secondes.
 resilience4j:
   circuitbreaker:

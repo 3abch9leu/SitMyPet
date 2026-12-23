@@ -20,6 +20,7 @@ spring:
                 allowed-origins: http://localhost:4200
                 allowed-methods: GET,POST,PUT,PATCH,DELETE,OPTIONS
                 allowed-headers: '*'
+                exposed-headers: X-Total-Count
           # Une instance arrêtée reste un moment dans Eureka : si elle refuse la connexion, en essayer une autre.
           # GET seulement, et jamais sur une erreur renvoyée par le service.
           default-filters:

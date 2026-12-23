@@ -29,6 +29,12 @@ class Announcement {
     TypeGarde typeGarde;
     @Column(nullable = false)
     String adresse;
+    /** Copie de l'espèce, pour chercher sans interroger animal-service à chaque fois. */
+    // shortcut: pas mise à jour si le propriétaire corrige l'espèce ensuite ; publier un événement si ça arrive.
+    String espece;
+    /** Zone approximative (environ 1 km), null si l'adresse n'a pas été trouvée. */
+    Double latitude;
+    Double longitude;
     @Column(nullable = false)
     LocalDate dateDebut;
     @Column(nullable = false)

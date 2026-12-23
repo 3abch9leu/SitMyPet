@@ -12,7 +12,7 @@ describe('Home', () => {
     TestBed.configureTestingModule({ providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()] });
     const fixture = TestBed.createComponent(Home);
     const http = TestBed.inject(HttpTestingController);
-    return { fixture, http, request: http.expectOne(`${API_URL}/announcements`), el: fixture.nativeElement as HTMLElement };
+    return { fixture, http, request: http.expectOne((r) => r.url === `${API_URL}/announcements`), el: fixture.nativeElement as HTMLElement };
   }
 
   it("affiche les annonces de la passerelle avec le nom de l'animal", async () => {
@@ -46,6 +46,16 @@ describe('Home', () => {
     await fixture.whenStable();
     expect(el.querySelectorAll('.pet').length).toBe(2);
     expect(el.getAttribute('data-scene')).toBe('chat');
+  });
+
+  it("demande à l'API de filtrer", async () => {
+    const { fixture, http, request, el } = setup();
+    request.flush([]);
+    await fixture.whenStable();
+    el.querySelector<HTMLInputElement>('input[value=chat]')!.click();
+    const next = http.expectOne((r) => r.url === `${API_URL}/announcements`);
+    expect(next.request.params.get('espece')).toBe('chat');
+    expect(next.request.params.has('ville')).toBe(false);
   });
 
   it('change les étapes pour les gardiens', async () => {

@@ -41,9 +41,20 @@ class AnnouncementControllerTest {
             var server = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
             server.createContext("/api/animals/", call -> {
                 String id = call.getRequestURI().getPath().replaceAll(".*/", "");
-                byte[] body = "{\"id\":%s,\"ownerId\":%s,\"nom\":\"Rex\"}".formatted(id, id.equals("1") ? 7 : 8).getBytes();
+                byte[] body = "{\"id\":%s,\"ownerId\":%s,\"nom\":\"Rex\",\"espece\":\"chien\"}".formatted(id, id.equals("1") ? 7 : 8).getBytes();
                 call.getResponseHeaders().set("Content-Type", "application/json");
                 call.sendResponseHeaders(id.equals("3") ? 404 : id.equals("4") ? 500 : 200, body.length);
+                call.getResponseBody().write(body);
+                call.close();
+            });
+            // Faux OpenStreetMap : « Tunis » et « Ariana » sont connues, le reste ne l'est pas.
+            server.createContext("/search", call -> {
+                String q = call.getRequestURI().getQuery();
+                String type = q.contains("Gouvernorat") ? "state" : "suburb";
+                byte[] body = (q.contains("Tunis") || q.contains("Ariana") || q.contains("Gouvernorat")
+                        ? "[{\"lat\":\"36.8065\",\"lon\":\"10.1815\",\"addresstype\":\"" + type + "\"}]" : "[]").getBytes();
+                call.getResponseHeaders().set("Content-Type", "application/json");
+                call.sendResponseHeaders(q.contains("Panne") ? 500 : 200, body.length);
                 call.getResponseBody().write(body);
                 call.close();
             });
@@ -58,6 +69,7 @@ class AnnouncementControllerTest {
     static void address(DynamicPropertyRegistry registry) {
         registry.add("spring.cloud.discovery.client.simple.instances.animal-service[0].uri",
                 () -> "http://localhost:" + ANIMALS.getAddress().getPort());
+        registry.add("geocoding.url", () -> "http://localhost:" + ANIMALS.getAddress().getPort() + "/search");
     }
 
     @AfterAll
@@ -133,6 +145,34 @@ class AnnouncementControllerTest {
         for (String json : invalid) {
             send(7, "OWNER", post("/api/announcements"), json).andExpect(status().isBadRequest());
         }
+    }
+
+    @Test
+    void chercheTrieEtDecoupeEnPages() throws Exception {
+        publish();
+        send(7, "OWNER", post("/api/announcements"), json(1, START.plusDays(20), START.plusDays(22), 10, 20)
+                .replace("Tunis", "Sousse")).andExpect(status().isCreated()).andExpect(jsonPath("$.latitude").isEmpty());
+        mvc.perform(get("/api/announcements?espece=chien")).andExpect(jsonPath("$", hasSize(2)));
+        mvc.perform(get("/api/announcements?espece=chat")).andExpect(jsonPath("$", hasSize(0)));
+        mvc.perform(get("/api/announcements").param("ville", "%")).andExpect(jsonPath("$", hasSize(0)));
+        mvc.perform(get("/api/announcements?ville=sous")).andExpect(jsonPath("$[0].adresse").value("Sousse"));
+        mvc.perform(get("/api/announcements?prixMax=30")).andExpect(jsonPath("$", hasSize(1)));
+        mvc.perform(get("/api/announcements").param("du", START.plusDays(1).toString())).andExpect(jsonPath("$", hasSize(1)));
+        mvc.perform(get("/api/announcements").param("au", START.plusDays(3).toString())).andExpect(jsonPath("$", hasSize(1)));
+        mvc.perform(get("/api/announcements?tri=prix&taille=1")).andExpect(header().string("X-Total-Count", "2"))
+                .andExpect(jsonPath("$", hasSize(1))).andExpect(jsonPath("$[0].prix").value(20));
+        mvc.perform(get("/api/announcements?tri=prix_desc&taille=1&page=1")).andExpect(jsonPath("$[0].prix").value(20));
+        mvc.perform(get("/api/announcements?tri=nimporte")).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void laCarteEstUnPlusJamaisUnBlocage() throws Exception {
+        send(7, "OWNER", post("/api/announcements"), VALID).andExpect(jsonPath("$.latitude").value(36.81))
+                .andExpect(jsonPath("$.longitude").value(10.18));
+        send(7, "OWNER", post("/api/announcements"), VALID.replace("Tunis", "Panne"))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.latitude").isEmpty());
+        send(7, "OWNER", post("/api/announcements"), VALID.replace("Tunis", "Gouvernorat"))
+                .andExpect(jsonPath("$.latitude").isEmpty());
     }
 
     @Test

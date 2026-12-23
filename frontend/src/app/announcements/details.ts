@@ -1,5 +1,6 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
-import { Component, inject, input, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
+import { DomSanitizer } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { Animal, Animals, photoUrl } from '../core/animals';
 import { Announcement, Announcements } from '../core/announcements';
@@ -32,6 +33,12 @@ import { Session } from '../core/session';
               @if (pet.description) { <dt>Caractère</dt><dd class="text">{{ pet.description }}</dd> }
             }
           </dl>
+          @if (map(); as url) {
+            <figure>
+              <iframe [src]="url" title="Carte : zone approximative de la garde" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-popups"></iframe>
+              <figcaption>Zone approximative, pas l'adresse exacte. Carte © les contributeurs d'<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>.</figcaption>
+            </figure>
+          }
           @if (a.ownerId === session.user()?.id && a.statut === 'OUVERTE') { <a class="btn dark" [routerLink]="['/annonces', a.id, 'modifier']">Modifier mon annonce</a> }
         </div>
       }
@@ -46,6 +53,8 @@ import { Session } from '../core/session';
     dl { display: grid; grid-template-columns: auto 1fr; gap: 16px 28px; margin: 34px 0; font-size: 19px; }
     dt { font-weight: 700; } dd { margin: 0; overflow-wrap: anywhere; } dd span { display: block; }
     .text { white-space: pre-line; }
+    figure { margin: 0 0 34px; font-size: 14px; }
+    iframe { width: 100%; height: 300px; border: 0; border-radius: 18px; background: #e9e4f5; }
     @media (max-width: 860px) { .page { grid-template-columns: 1fr; } }
   `,
 })
@@ -59,6 +68,15 @@ export class Details implements OnInit {
   announcement = signal<Announcement | undefined>(undefined);
   animal = signal<Animal | undefined>(undefined);
   error = signal('');
+
+  private sanitizer = inject(DomSanitizer);
+  /** Carte d'OpenStreetMap autour de la zone, sans repère. L'adresse ne contient que des nombres : sûre pour l'iframe. */
+  map = computed(() => {
+    const { latitude, longitude } = this.announcement() ?? {};
+    if (typeof latitude !== 'number' || typeof longitude !== 'number') return null;
+    const box = [longitude - 0.015, latitude - 0.01, longitude + 0.015, latitude + 0.01].map((n) => n.toFixed(3)).join(',');
+    return this.sanitizer.bypassSecurityTrustResourceUrl(`https://www.openstreetmap.org/export/embed.html?bbox=${box}&layer=mapnik`);
+  });
 
   ngOnInit() {
     this.announcements.get(Number(this.id())).subscribe({

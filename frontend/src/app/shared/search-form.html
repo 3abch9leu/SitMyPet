@@ -2,11 +2,15 @@
   <fieldset>
     <legend>Animal</legend>
     @for (c of choices; track c[0]) {
-      <label><input type="radio" name="espece" [value]="c[0]" [checked]="s.espece() === c[0]" (change)="s.espece.set(c[0])"><span>{{ c[1] }}</span></label>
+      <label><input type="radio" name="espece" [value]="c[0]" [checked]="s.espece() === c[0]" (change)="s.espece.set(c[0]); s.load()"><span>{{ c[1] }}</span></label>
     }
   </fieldset>
-  <label class="field">Du<input type="date" name="from" [value]="s.from()" (change)="s.from.set($any($event.target).value)"></label>
-  <label class="field">Au<input type="date" name="to" [min]="s.from()" [value]="s.to()" (change)="s.to.set($any($event.target).value)"></label>
-  <label class="field price">Prix maximum : {{ s.max() < maxPrice ? s.max() + ' DT' : 'tous' }}<input type="range" name="max" min="20" [max]="maxPrice" step="5" [value]="s.max()" (input)="s.max.set(+$any($event.target).value)"></label>
+  <label class="field">Du<input type="date" name="from" [value]="s.from()" (change)="s.from.set($any($event.target).value); s.load()"></label>
+  <label class="field">Au<input type="date" name="to" [min]="s.from()" [value]="s.to()" (change)="s.to.set($any($event.target).value); s.load()"></label>
+  <label class="field price">Prix maximum : {{ s.max() < maxPrice ? s.max() + ' DT' : 'tous' }}<input type="range" name="max" min="20" [max]="maxPrice" step="5" [value]="s.max()" (input)="s.max.set(+$any($event.target).value)" (change)="s.load()"></label>
+  <label class="field">Ville<input type="search" name="ville" maxlength="100" [value]="s.ville()" (change)="s.ville.set($any($event.target).value); s.load()"></label>
+  <label class="field">Trier par<select name="tri" (change)="s.tri.set($any($event.target).value); s.load()">
+    @for (t of sorts; track t[0]) { <option [value]="t[0]" [selected]="s.tri() === t[0]">{{ t[1] }}</option> }
+  </select></label>
   <button class="btn dark">Voir les animaux</button>
 </form>
