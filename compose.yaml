@@ -1,0 +1,76 @@
+# docker compose up --build : lance tout le projet. Site : http://localhost:4200
+# Seuls le site, la passerelle et Eureka sont accessibles depuis le PC, pas les services ni MySQL.
+
+x-java: &java
+  restart: on-failure
+  mem_limit: 512m
+  healthcheck: &port-ouvert
+    test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/localhost/$$PORT"]
+    interval: 5s
+    retries: 40
+
+# À réutiliser pour chaque service métier.
+x-service: &service
+  <<: *java
+  depends_on:
+    mysql: {condition: service_healthy}
+    config-server: {condition: service_healthy}
+    eureka-server: {condition: service_healthy}
+
+x-env: &env
+  CONFIG_URL: http://config-server:8888
+  EUREKA_URL: http://eureka-server:8761/eureka/
+  DB_HOST: mysql
+  DB_USER: root
+  DB_PASSWORD: ${DB_PASSWORD:?à définir dans .env}
+
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:?à définir dans .env}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      # Par le réseau : pendant sa première préparation, MySQL ne répond que par le socket local.
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      retries: 40
+
+  config-server:
+    <<: *java
+    build: {context: ., args: {MODULE: config-server}}
+    environment: {PORT: 8888, CONFIG_DIR: "file:/config-repo"}
+    volumes:
+      - ./config-repo:/config-repo:ro
+
+  eureka-server:
+    <<: *java
+    build: {context: ., args: {MODULE: eureka-server}}
+    environment: {PORT: 8761}
+    ports: ["127.0.0.1:8761:8761"]
+
+  api-gateway:
+    <<: *java
+    build: {context: ., args: {MODULE: api-gateway}}
+    environment:
+      <<: *env
+      PORT: 8085
+      JWT_SECRET: ${JWT_SECRET:?à définir dans .env}
+    ports: ["127.0.0.1:8085:8085"]
+    depends_on:
+      config-server: {condition: service_healthy}
+      eureka-server: {condition: service_healthy}
+
+  frontend:
+    build: ./frontend
+    ports: ["127.0.0.1:4200:80"]
+
+  # Chacun copie ce bloc pour son service, avec son nom et son port.
+  service-template:
+    <<: *service
+    build: {context: ., args: {MODULE: service-template}}
+    environment: {<<: *env, PORT: 8099}
+
+volumes:
+  mysql-data:

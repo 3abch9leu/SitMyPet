@@ -2,7 +2,15 @@
 
 Prérequis : JDK 17, Maven et Node.js.
 
-## Lancer
+## Tout lancer avec Docker
+Il faut seulement Docker Desktop. Copier `.env.example` en `.env`, remplir `JWT_SECRET` et `DB_PASSWORD`, puis :
+
+    docker compose up --build
+
+Site : http://localhost:4200. Le premier lancement est long. `docker compose down` arrête tout et garde les données MySQL.
+Pour ajouter son service : copier le bloc `service-template` de `compose.yaml`, changer le nom, `MODULE` et `PORT`.
+
+## Lancer sans Docker
 Une fois : copier `.env.example` en `.env`, y mettre un `JWT_SECRET` (commande dans le fichier), puis `mvn package`. Puis un terminal par commande, depuis la racine :
 
     java -jar config-server/target/config-server-0.0.1-SNAPSHOT.jar
@@ -16,7 +24,7 @@ Une fois : copier `.env.example` en `.env`, y mettre un `JWT_SECRET` (commande d
 - Exemple via la passerelle (jeton obligatoire, voir Sécurité) : http://localhost:8085/api/examples
 
 Un service qui vient de démarrer peut répondre 503 via la passerelle pendant environ une minute.
-Sans le profil `h2`, le service utilise MySQL avec les variables `DB_USER` et `DB_PASSWORD`.
+Sans le profil `h2`, le service utilise MySQL avec `DB_USER` et `DB_PASSWORD`, lus dans `.env`.
 
 ## Configuration partagée (config-server, 8888)
 - `config-repo/application.yml` est envoyé à tous les services, `config-repo/<nom-du-service>.yml` à un seul. Ces valeurs passent avant celles du service.
@@ -37,6 +45,17 @@ La passerelle vérifie le jeton `Authorization: Bearer ...` : 401 sans jeton val
 - En attendant, jeton de test d'une heure : `node --env-file=.env scripts/jeton.mjs 1 OWNER`. Le coller dans « Authorize » du Swagger.
 
 Un appel direct au port d'un service ne passe pas par ces contrôles : en déploiement, n'exposer que la passerelle.
+
+## Appeler un autre service (OpenFeign)
+Modèle à copier : `AnimalClient` dans `service-template`. Essai : `/api/examples/animal/1`.
+
+- `@FeignClient(name = "animal-service")` : le service est trouvé par son nom dans Eureka.
+- Délais : 1 s pour se connecter, 2 s pour répondre.
+- En panne : réponse de repli. Après 5 appels dont au moins la moitié en échec, le circuit s'ouvre et le service n'est plus appelé pendant 10 s, puis un nouvel essai est fait.
+- Un 404 reste un 404 : ce n'est pas une panne.
+- Le repli convient aux lectures. Pour une écriture (réservation, paiement), renvoyer une erreur, jamais un faux succès.
+
+Supprimer `AnimalClient`, son test et la route d'exemple si son service n'appelle personne.
 
 ## Plusieurs instances
 Lancer une deuxième copie : ajouter `--server.port=8098` à la commande du service. La passerelle répartit en Round Robin, et au hasard pour `service-template` (`RandomLoadBalancing`). Si une copie s'arrête, les lectures passent à l'autre.

@@ -16,9 +16,17 @@ public class ExampleController {
     }
 
     private final ExampleRepository repository;
+    private final AnimalClient animals;
 
-    public ExampleController(ExampleRepository repository) {
+    public ExampleController(ExampleRepository repository, AnimalClient animals) {
         this.repository = repository;
+        this.animals = animals;
+    }
+
+    /** Lit un animal dans animal-service ; répond quand même si celui-ci est arrêté. */
+    @GetMapping("/animal/{id}")
+    public AnimalClient.Animal animal(@PathVariable Long id) {
+        return animals.get(id);
     }
 
     @GetMapping
